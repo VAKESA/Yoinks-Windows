@@ -1,0 +1,580 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ContentDialog
+    x:Class="Yoinks.Views.SettingsDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Yoinks.Controls"
+    AutomationProperties.Name="Настройки"
+    PrimaryButtonText="Сохранить"
+    CloseButtonText="Отмена"
+    PrimaryButtonStyle="{StaticResource YoinksCompactPrimaryButtonStyle}"
+    CloseButtonStyle="{StaticResource YoinksCompactSecondaryButtonStyle}"
+    Background="{ThemeResource YoinksPageBackgroundBrush}"
+    Foreground="{ThemeResource YoinksTextPrimaryBrush}"
+    BorderBrush="{ThemeResource YoinksDividerBrush}"
+    BorderThickness="1"
+    CornerRadius="18">
+
+    <!-- No DefaultButton: the default-button visual state would replace our blue capsule with
+         the system AccentButtonStyle (which is the user's Windows accent, e.g. orange). -->
+
+    <!-- Selection controls use the Windows accent by default; override to Apple blue so the
+         whole dialog keeps one accent family. -->
+    <ContentDialog.Resources>
+        <ResourceDictionary>
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFill" Color="#FF0071E3" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFillPointerOver" Color="#FF0077ED" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFillPressed" Color="#FF0068D4" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStroke" Color="#FF0071E3" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokePointerOver" Color="#FF0077ED" />
+            <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokePressed" Color="#FF0068D4" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphFill" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#FF0071E3" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#FF0077ED" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#FF0068D4" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="#FF0071E3" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#FF0077ED" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="#FF0068D4" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#FFFFFFFF" />
+            <!-- Sliders use the Windows accent (orange on this PC) by default; point them at the
+                 accent-filled capsule colour so the whole dialog stays in one family. -->
+            <SolidColorBrush x:Key="SliderTrackValueFill" Color="#FF0071E3" />
+            <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#FF0077ED" />
+            <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#FF0068D4" />
+            <SolidColorBrush x:Key="SliderTrackValueFillDisabled" Color="#FFB0D4F5" />
+            <SolidColorBrush x:Key="SliderThumbBackground" Color="#FF0071E3" />
+            <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#FF0077ED" />
+            <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#FF0068D4" />
+            <SolidColorBrush x:Key="SliderThumbBackgroundDisabled" Color="#FFB0D4F5" />
+        </ResourceDictionary>
+    </ContentDialog.Resources>
+
+    <!-- Content is capped at 440 and fits the 440px scroll viewport without scrolling at
+         normal window heights; it remains scrollable on smaller windows. Tool rows are 36px
+         high with 32px compact capsules, so all four sections stay visible. -->
+    <StackPanel Width="440" Spacing="12">
+        <TextBlock Text="Настройки"
+                   FontFamily="{StaticResource YoinksFontDisplay}"
+                   FontSize="{StaticResource YoinksTypeTitle1}"
+                   FontWeight="{StaticResource YoinksWeightSemibold}"
+                   CharacterSpacing="-10"
+                   Foreground="{ThemeResource YoinksTextPrimaryBrush}" />
+
+        <!-- Tabs: General (shipped settings) and Customisation (appearance personalisation).
+             Segmented control: two quiet capsules, the selected one filled with the accent. -->
+        <Grid ColumnSpacing="6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Button x:Name="TabGeneral"
+                    Content="Общие"
+                    Click="OnTabGeneralClick"
+                    Style="{StaticResource YoinksCompactSecondaryButtonStyle}"
+                    Height="34" MinHeight="34"
+                    AutomationProperties.Name="Вкладка Общие" />
+            <Button x:Name="TabCustom"
+                    Grid.Column="1"
+                    Content="Кастомизация"
+                    Click="OnTabCustomClick"
+                    Style="{StaticResource YoinksCompactSecondaryButtonStyle}"
+                    Height="34" MinHeight="34"
+                    AutomationProperties.Name="Вкладка Кастомизация" />
+            <TextBlock x:Name="TabHint" Grid.Column="2"
+                       HorizontalAlignment="Right" VerticalAlignment="Center"
+                       FontFamily="{StaticResource YoinksFontUi}"
+                       FontSize="{StaticResource YoinksTypeCaption}"
+                       Foreground="{ThemeResource YoinksOnAuroraSecondaryBrush}"
+                       Text="внешний вид" />
+        </Grid>
+
+        <ScrollViewer x:Name="GeneralScroll" VerticalScrollBarVisibility="Auto" MaxHeight="440">
+            <StackPanel Spacing="8">
+
+                <!-- ===================== Folder ===================== -->
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Папка сохранения"
+                               Style="{StaticResource YoinksSectionLabelStyle}"
+                               Margin="0" />
+                    <controls:SquircleCard CornerRadius="{StaticResource YoinksCornerPanel}"
+                                           FillBrush="{ThemeResource YoinksSurfaceBrush}"
+                                           StrokeBrush="{ThemeResource YoinksDividerBrush}">
+                        <Grid Padding="12,8,12,8" ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0"
+                                       x:Name="FolderText"
+                                       VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"
+                                       FontFamily="{StaticResource YoinksFontUi}"
+                                       FontSize="{StaticResource YoinksTypeSubheadline}"
+                                       Foreground="{ThemeResource YoinksTextSecondarySolidBrush}" />
+                            <Button Grid.Column="1"
+                                    Content="Изменить"
+                                    Style="{StaticResource YoinksCompactSecondaryButtonStyle}"
+                                    Click="OnPickFolderClick" />
+                        </Grid>
+                    </controls:SquircleCard>
+                </StackPanel>
+
+                <!-- ===================== Theme ===================== -->
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Тема оформления"
+                               Style="{StaticResource YoinksSectionLabelStyle}"
+                               Margin="0" />
+                    <controls:SquircleCard CornerRadius="{StaticResource YoinksCornerPanel}"
+                                           FillBrush="{ThemeResource YoinksSurfaceBrush}"
+                                           StrokeBrush="{ThemeResource YoinksDividerBrush}">
+                        <StackPanel Orientation="Horizontal" Spacing="12" Padding="12,4,12,4">
+                            <RadioButton x:Name="ThemeAuto" Content="Как в системе" GroupName="Theme" MinHeight="32" FontFamily="{StaticResource YoinksFontUi}" FontSize="{StaticResource YoinksTypeSubheadline}" />
+                            <RadioButton x:Name="ThemeLight" Content="Светлая" GroupName="Theme" MinHeight="32" FontFamily="{StaticResource YoinksFontUi}" FontSize="{StaticResource YoinksTypeSubheadline}" />
+                            <RadioButton x:Name="ThemeDark" Content="Тёмная" GroupName="Theme" MinHeight="32" FontFamily="{StaticResource YoinksFontUi}" FontSize="{StaticResource YoinksTypeSubheadline}" />
+                        </StackPanel>
+                    </controls:SquircleCard>
+                </StackPanel>
+
+                <!-- ===================== Tools ===================== -->
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Инструменты"
+                               Style="{StaticResource YoinksSectionLabelStyle}"
+                               Margin="0" />
+                    <controls:SquircleCard CornerRadius="{StaticResource YoinksCornerPanel}"
+                                           FillBrush="{ThemeResource YoinksSurfaceBrush}"
+                                           StrokeBrush="{ThemeResource YoinksDividerBrush}">
+                        <StackPanel>
+
+                            <Grid x:Name="YtDlpRow" Padding="16,2,16,2" ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="76" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="yt-dlp" VerticalAlignment="Center"
+                                           FontFamily="{StaticResource YoinksFontUi}"
+                                           FontSize="{StaticResource YoinksTypeSubheadline}"
+                                           Foreground="{ThemeResource YoinksTextPrimaryBrush}" />
+                                <TextBlock Grid.Column="1" x:Name="YtDlpStatus" VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"
+                                           FontFamily="{StaticResource YoinksFontUi}"
+                                           FontSize="{StaticResource YoinksTypeFootnote}"
+                                           Foreground="{ThemeResource YoinksTextSecondarySolidBrush}" />
+                                <Button Grid.Column="2" Content="Обзор"
+                                        Style="{StaticResource YoinksCompactSecondaryButtonStyle}"
+                                        Tag="ytdlp" Click="OnPickToolClick" />
+                            </Grid>
+
+                            <Border Style="{StaticResource YoinksHairlineStyle}" />
+
+                            <Grid x:Name="FfmpegRow" Padding="16,2,16,2" ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="76" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="FFmpeg" VerticalAlignment="Center"
+                                           FontFamily="{StaticResource YoinksFontUi}"
+                                           FontSize="{StaticResource YoinksTypeSubheadline}"
+                                           Foreground="{ThemeResource YoinksTextPrimaryBrush}" />
+                                <TextBlock Grid.Column="1" x:Name="FfmpegStatus" VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"
+                                           FontFamily="{StaticResource YoinksFontUi}"
+                                           FontSize="{StaticResource YoinksTypeFootnote}"
+                                           Foreground="{ThemeResource YoinksTextSecondarySolidBrush}" />
+                                <Button Grid.Column="2" Content="Обзор"
+                                        Style="{StaticResource YoinksCompactSecondaryButtonStyle}"
+                                        Tag="ffmpeg" Click="OnPickToolClick" />
+                            </Grid>
+
+                            <Border Style="{StaticResource YoinksHairlineStyle}" />
+
+                            <Grid x:Name="FfprobeRow" Padding="16,2,16,2" ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="76" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="ffprobe" VerticalAlignment="Center"
+                                           FontFamily="{StaticResource YoinksFontUi}"
+                                           FontSize="{StaticResource YoinksTypeSubheadline}"
+                                           Foreground="{ThemeResource YoinksTextPrimaryBrush}" />
+                                <TextBlock Grid.Column="1" x:Name="FfprobeStatus" VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"
+                                           FontFamily="{StaticResource YoinksFontUi}"
+                                           FontSize="{StaticResource YoinksTypeFootnote}"
+                                           Foreground="{ThemeResource YoinksTextSecondarySolidBrush}" />
+                                <Button Grid.Column="2" Content="Обзор"
+                                        Style="{StaticResource YoinksCompactSecondaryButtonStyle}"
+                                        Tag="ffprobe" Click="OnPickToolClick" />
+                            </Grid>
+
+                            <Border Style="{StaticResource YoinksHairlineStyle}" />
+
+                            <Grid x:Name="DenoRow" Padding="16,2,16,2" ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="76" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Deno" VerticalAlignment="Center"
+                                           FontFamily="{StaticResource YoinksFontUi}"
+                                           FontSize="{StaticResource YoinksTypeSubheadline}"
+                                           Foreground="{ThemeResource YoinksTextPrimaryBrush}" />
+                                <TextBlock Grid.Column="1" x:Name="DenoStatus" VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"
+                                           FontFamily="{StaticResource YoinksFontUi}"
+                                           FontSize="{StaticResource YoinksTypeFootnote}"
+                                           Foreground="{ThemeResource YoinksTextSecondarySolidBrush}" />
+                                <Button Grid.Column="2" Content="Обзор"
+                                        Style="{StaticResource YoinksCompactSecondaryButtonStyle}"
+                                        Tag="deno" Click="OnPickToolClick" />
+                            </Grid>
+
+                        </StackPanel>
+                    </controls:SquircleCard>
+                </StackPanel>
+
+                <!-- ===================== System ===================== -->
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Системные функции"
+                               Style="{StaticResource YoinksSectionLabelStyle}"
+                               Margin="0" />
+                    <controls:SquircleCard CornerRadius="{StaticResource YoinksCornerPanel}"
+                                           FillBrush="{ThemeResource YoinksSurfaceBrush}"
+                                           StrokeBrush="{ThemeResource YoinksDividerBrush}">
+                        <StackPanel Spacing="2" Padding="12,8,12,8">
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="136" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Горячая клавиша" VerticalAlignment="Center"
+                                           FontFamily="{StaticResource YoinksFontUi}"
+                                           FontSize="{StaticResource YoinksTypeSubheadline}"
+                                           Foreground="{ThemeResource YoinksTextPrimaryBrush}" />
+                                <TextBox Grid.Column="1" x:Name="HotkeyBox"
+                                         Style="{StaticResource YoinksFilledFieldStyle}"
+                                         Height="40" MinHeight="40"
+                                         VerticalContentAlignment="Center" />
+                            </Grid>
+                            <CheckBox x:Name="MinimizeToTrayCheck"
+                                      Content="Скрывать в трей при закрытии окна"
+                                      MinHeight="32"
+                                      FontFamily="{StaticResource YoinksFontUi}"
+                                      FontSize="{StaticResource YoinksTypeSubheadline}" />
+                        </StackPanel>
+                    </controls:SquircleCard>
+                </StackPanel>
+
+                <TextBlock x:Name="ErrorText"
+                           Foreground="{ThemeResource YoinksStatusErrorBrush}"
+                           FontFamily="{StaticResource YoinksFontUi}"
+                           FontSize="{StaticResource YoinksTypeSubheadline}"
+                           TextWrapping="Wrap"
+                           Visibility="Collapsed" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- ===================== Customisation tab ===================== -->
+        <ScrollViewer x:Name="CustomScroll" VerticalScrollBarVisibility="Auto" MaxHeight="440" Visibility="Collapsed">
+            <StackPanel Spacing="8">
+
+                <!-- Accent colour -->
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Акцентный цвет"
+                               Style="{StaticResource YoinksSectionLabelStyle}"
+                               Margin="0" />
+                    <controls:SquircleCard CornerRadius="{StaticResource YoinksCornerPanel}"
+                                           FillBrush="{ThemeResource YoinksSurfaceBrush}"
+                                           StrokeBrush="{ThemeResource YoinksDividerBrush}">
+                        <StackPanel Spacing="8" Padding="12,10,12,10">
+                            <TextBlock Text="Кнопки, ссылки, фокус и выбранная строка. Изменения применяются сразу."
+                                       TextWrapping="Wrap"
+                                       FontFamily="{StaticResource YoinksFontUi}"
+                                       FontSize="{StaticResource YoinksTypeFootnote}"
+                                       Foreground="{ThemeResource YoinksTextSecondarySolidBrush}" />
+                            <StackPanel x:Name="AccentSwatches" Orientation="Horizontal" Spacing="2" />
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="AccentHexBox"
+                                         Grid.Column="0"
+                                         Style="{StaticResource YoinksFilledFieldStyle}"
+                                         Height="36" MinHeight="36"
+                                         PlaceholderText="#RRGGBB"
+                                         FontFamily="{StaticResource YoinksFontMono}"
+                                         FontSize="{StaticResource YoinksTypeFootnote}"
+                                         TextChanged="OnAccentHexChanged"
+                                         AutomationProperties.Name="Свой цвет акцента, hex" />
+                                <Button Grid.Column="1"
+                                        x:Name="AccentApplyButton"
+                                        Content="Применить"
+                                        Click="OnAccentApplyClick"
+                                        Style="{StaticResource YoinksCompactSecondaryButtonStyle}" />
+                            </Grid>
+                            <ToggleSwitch x:Name="AccentDynamicToggle"
+                                          OnContent="Из фона"
+                                          OffContent="Из фона"
+                                          Header="Динамический акцент — подстраивается под переливание"
+                                          IsOn="False"
+                                          MinWidth="0"
+                                          Toggled="OnAccentDynamicToggled"
+                                          FontFamily="{StaticResource YoinksFontUi}"
+                                          FontSize="{StaticResource YoinksTypeSubheadline}" />
+                            <TextBlock x:Name="AccentPreviewNote"
+                                       FontFamily="{StaticResource YoinksFontUi}"
+                                       FontSize="{StaticResource YoinksTypeFootnote}"
+                                       Foreground="{ThemeResource YoinksTextSecondarySolidBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </controls:SquircleCard>
+                </StackPanel>
+
+                <!-- Backdrop -->
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Фон приложения"
+                               Style="{StaticResource YoinksSectionLabelStyle}"
+                               Margin="0" />
+                    <controls:SquircleCard CornerRadius="{StaticResource YoinksCornerPanel}"
+                                           FillBrush="{ThemeResource YoinksSurfaceBrush}"
+                                           StrokeBrush="{ThemeResource YoinksDividerBrush}">
+                        <StackPanel Spacing="10" Padding="12,10,12,10">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <RadioButton x:Name="BackdropAmbientRadio" Content="Градиент" GroupName="BackdropStyle" MinHeight="32"
+                                             Checked="OnBackdropStyleChanged"
+                                             AutomationProperties.AutomationId="BackdropAmbient"
+                                             FontFamily="{StaticResource YoinksFontUi}" FontSize="{StaticResource YoinksTypeSubheadline}" />
+                                <RadioButton x:Name="BackdropGlassRadio" Content="Жидкое стекло" GroupName="BackdropStyle" MinHeight="32"
+                                             Checked="OnBackdropStyleChanged"
+                                             AutomationProperties.AutomationId="BackdropGlass"
+                                             FontFamily="{StaticResource YoinksFontUi}" FontSize="{StaticResource YoinksTypeSubheadline}" />
+                                <RadioButton x:Name="BackdropSolidRadio" Content="Сплошной" GroupName="BackdropStyle" MinHeight="32"
+                                             Checked="OnBackdropStyleChanged"
+                                             AutomationProperties.AutomationId="BackdropSolid"
+                                             FontFamily="{StaticResource YoinksFontUi}" FontSize="{StaticResource YoinksTypeSubheadline}" />
+                            </StackPanel>
+                            <TextBlock x:Name="BackdropStyleHint"
+                                       TextWrapping="Wrap"
+                                       FontFamily="{StaticResource YoinksFontUi}"
+                                       FontSize="{StaticResource YoinksTypeFootnote}"
+                                       Foreground="{ThemeResource YoinksTextSecondarySolidBrush}" />
+
+                            <StackPanel x:Name="PalettePanel" Spacing="6">
+                                <TextBlock Text="Палитра"
+                                           FontFamily="{StaticResource YoinksFontUi}"
+                                           FontSize="{StaticResource YoinksTypeFootnote}"
+                                           Foreground="{ThemeResource YoinksOnAuroraSecondaryBrush}" />
+                                <StackPanel x:Name="PaletteSwatches" Orientation="Horizontal" Spacing="2" />
+                            </StackPanel>
+
+                            <StackPanel x:Name="AnimationPanel" Spacing="6">
+                                <CheckBox x:Name="BackdropAnimatedCheck"
+                                          Content="Анимация фона"
+                                          MinHeight="32"
+                                          Checked="OnBackdropAnimatedChanged"
+                                          Unchecked="OnBackdropAnimatedChanged"
+                                          FontFamily="{StaticResource YoinksFontUi}"
+                                          FontSize="{StaticResource YoinksTypeSubheadline}" />
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Скорость"
+                                               VerticalAlignment="Center"
+                                               FontFamily="{StaticResource YoinksFontUi}"
+                                               FontSize="{StaticResource YoinksTypeFootnote}"
+                                               Foreground="{ThemeResource YoinksOnAuroraSecondaryBrush}" />
+                                    <Slider Grid.Column="1"
+                                            x:Name="BackdropSpeedSlider"
+                                            StepFrequency="5"
+                                            ValueChanged="OnBackdropSpeedChanged"
+                                            VerticalAlignment="Center"
+                                            AutomationProperties.Name="Скорость анимации фона" />
+                                    <TextBlock Grid.Column="2"
+                                               x:Name="BackdropSpeedLabel"
+                                               MinWidth="38" TextAlignment="Right" VerticalAlignment="Center"
+                                               FontFamily="{StaticResource YoinksFontMono}"
+                                               FontSize="{StaticResource YoinksTypeFootnote}"
+                                               Foreground="{ThemeResource YoinksOnAuroraSecondaryBrush}" />
+                                </Grid>
+                            </StackPanel>
+
+                            <!-- ===== Glass fine-tuning: only visible in «Жидкое стекло» mode ===== -->
+                            <StackPanel x:Name="GlassPanel" Spacing="8" Visibility="Collapsed">
+                                <Border Height="1" Background="{ThemeResource YoinksDividerBrush}" Margin="0,2,0,2" />
+                                <TextBlock Text="Настройка стекла"
+                                           FontFamily="{StaticResource YoinksFontUi}"
+                                           FontSize="{StaticResource YoinksTypeFootnote}"
+                                           FontWeight="{StaticResource YoinksWeightSemibold}"
+                                           Foreground="{ThemeResource YoinksOnAuroraSecondaryBrush}" />
+
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="104" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Яркость" VerticalAlignment="Center"
+                                               FontFamily="{StaticResource YoinksFontUi}" FontSize="{StaticResource YoinksTypeFootnote}"
+                                               Foreground="{ThemeResource YoinksOnAuroraSecondaryBrush}" />
+                                    <Slider Grid.Column="1" x:Name="GlassBrightnessSlider" StepFrequency="5"
+                                            ValueChanged="OnGlassBrightnessChanged" VerticalAlignment="Center"
+                                            AutomationProperties.Name="Яркость стекла" />
+                                    <TextBlock Grid.Column="2" x:Name="GlassBrightnessLabel" MinWidth="34" TextAlignment="Right"
+                                               VerticalAlignment="Center" FontFamily="{StaticResource YoinksFontMono}"
+                                               FontSize="{StaticResource YoinksTypeFootnote}"
+                                               Foreground="{ThemeResource YoinksOnAuroraSecondaryBrush}" />
+                                </Grid>
+
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="104" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Прозрачность" VerticalAlignment="Center"
+                                               FontFamily="{StaticResource YoinksFontUi}" FontSize="{StaticResource YoinksTypeFootnote}"
+                                               Foreground="{ThemeResource YoinksOnAuroraSecondaryBrush}" />
+                                    <Slider Grid.Column="1" x:Name="GlassTransparencySlider" StepFrequency="5"
+                                            ValueChanged="OnGlassTransparencyChanged" VerticalAlignment="Center"
+                                            AutomationProperties.Name="Прозрачность стекла" />
+                                    <TextBlock Grid.Column="2" x:Name="GlassTransparencyLabel" MinWidth="34" TextAlignment="Right"
+                                               VerticalAlignment="Center" FontFamily="{StaticResource YoinksFontMono}"
+                                               FontSize="{StaticResource YoinksTypeFootnote}"
+                                               Foreground="{ThemeResource YoinksOnAuroraSecondaryBrush}" />
+                                </Grid>
+
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="104" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Контраст" VerticalAlignment="Center"
+                                               FontFamily="{StaticResource YoinksFontUi}" FontSize="{StaticResource YoinksTypeFootnote}"
+                                               Foreground="{ThemeResource YoinksOnAuroraSecondaryBrush}" />
+                                    <Slider Grid.Column="1" x:Name="GlassContrastSlider" StepFrequency="5"
+                                            ValueChanged="OnGlassContrastChanged" VerticalAlignment="Center"
+                                            AutomationProperties.Name="Контраст стекла" />
+                                    <TextBlock Grid.Column="2" x:Name="GlassContrastLabel" MinWidth="34" TextAlignment="Right"
+                                               VerticalAlignment="Center" FontFamily="{StaticResource YoinksFontMono}"
+                                               FontSize="{StaticResource YoinksTypeFootnote}"
+                                               Foreground="{ThemeResource YoinksOnAuroraSecondaryBrush}" />
+                                </Grid>
+
+                                <TextBlock Text="Плотность материала" Margin="0,2,0,0"
+                                           FontFamily="{StaticResource YoinksFontUi}" FontSize="{StaticResource YoinksTypeFootnote}"
+                                           Foreground="{ThemeResource YoinksOnAuroraSecondaryBrush}" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <RadioButton x:Name="GlassDensityThinRadio" Content="Тонкое" GroupName="GlassDensity" MinHeight="32"
+                                                 Checked="OnGlassDensityChanged" AutomationProperties.AutomationId="GlassDensityThin"
+                                                 FontFamily="{StaticResource YoinksFontUi}" FontSize="{StaticResource YoinksTypeFootnote}" />
+                                    <RadioButton x:Name="GlassDensityBaseRadio" Content="Базовое" GroupName="GlassDensity" MinHeight="32"
+                                                 Checked="OnGlassDensityChanged" AutomationProperties.AutomationId="GlassDensityBase"
+                                                 FontFamily="{StaticResource YoinksFontUi}" FontSize="{StaticResource YoinksTypeFootnote}" />
+                                    <RadioButton x:Name="GlassDensityDenseRadio" Content="Плотное" GroupName="GlassDensity" MinHeight="32"
+                                                 Checked="OnGlassDensityChanged" AutomationProperties.AutomationId="GlassDensityDense"
+                                                 FontFamily="{StaticResource YoinksFontUi}" FontSize="{StaticResource YoinksTypeFootnote}" />
+                                </StackPanel>
+
+                                <TextBlock Text="Оттенок стекла" Margin="0,2,0,0"
+                                           FontFamily="{StaticResource YoinksFontUi}" FontSize="{StaticResource YoinksTypeFootnote}"
+                                           Foreground="{ThemeResource YoinksOnAuroraSecondaryBrush}" />
+                                <Grid ColumnSpacing="0" RowSpacing="0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <RadioButton Grid.Row="0" Grid.Column="0" x:Name="GlassTintNeutralRadio" Content="Нейтральный" GroupName="GlassTint" MinHeight="32"
+                                                 Checked="OnGlassTintChanged" AutomationProperties.AutomationId="GlassTintNeutral"
+                                                 FontFamily="{StaticResource YoinksFontUi}" FontSize="{StaticResource YoinksTypeFootnote}" />
+                                    <RadioButton Grid.Row="0" Grid.Column="1" x:Name="GlassTintAccentRadio" Content="Акцент" GroupName="GlassTint" MinHeight="32"
+                                                 Checked="OnGlassTintChanged" AutomationProperties.AutomationId="GlassTintAccent"
+                                                 FontFamily="{StaticResource YoinksFontUi}" FontSize="{StaticResource YoinksTypeFootnote}" />
+                                    <RadioButton Grid.Row="1" Grid.Column="0" x:Name="GlassTintWarmRadio" Content="Тёплый" GroupName="GlassTint" MinHeight="32"
+                                                 Checked="OnGlassTintChanged" AutomationProperties.AutomationId="GlassTintWarm"
+                                                 FontFamily="{StaticResource YoinksFontUi}" FontSize="{StaticResource YoinksTypeFootnote}" />
+                                    <RadioButton Grid.Row="1" Grid.Column="1" x:Name="GlassTintCoolRadio" Content="Холодный" GroupName="GlassTint" MinHeight="32"
+                                                 Checked="OnGlassTintChanged" AutomationProperties.AutomationId="GlassTintCool"
+                                                 FontFamily="{StaticResource YoinksFontUi}" FontSize="{StaticResource YoinksTypeFootnote}" />
+                                </Grid>
+
+                                <TextBlock Text="Windows не отдаёт числовой радиус размытия — его задаёт системный акрилик. «Плотность» меняет вариант материала (тонкий / базовый / плотный), а яркость, прозрачность и контраст — тонировку, прозрачность слоёв и карточек."
+                                           TextWrapping="Wrap"
+                                           FontFamily="{StaticResource YoinksFontUi}" FontSize="{StaticResource YoinksTypeFootnote}"
+                                           Foreground="{ThemeResource YoinksTextSecondarySolidBrush}" />
+                                <Button x:Name="GlassResetButton" Content="Сбросить настройки стекла"
+                                        Style="{StaticResource YoinksCompactSecondaryButtonStyle}"
+                                        Click="OnGlassResetClick" HorizontalAlignment="Left" />
+                            </StackPanel>
+                        </StackPanel>
+                    </controls:SquircleCard>
+                </StackPanel>
+
+                <!-- Motion / crossfade -->
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Плавность смены темы"
+                               Style="{StaticResource YoinksSectionLabelStyle}"
+                               Margin="0" />
+                    <controls:SquircleCard CornerRadius="{StaticResource YoinksCornerPanel}"
+                                           FillBrush="{ThemeResource YoinksSurfaceBrush}"
+                                           StrokeBrush="{ThemeResource YoinksDividerBrush}">
+                        <StackPanel Spacing="4" Padding="12,8,12,8">
+                            <CheckBox x:Name="CrossfadeCheck"
+                                      Content="Плавно перетекать при смене темы"
+                                      MinHeight="32"
+                                      FontFamily="{StaticResource YoinksFontUi}"
+                                      FontSize="{StaticResource YoinksTypeSubheadline}" />
+                            <TextBlock Text="Переливание фона и перетекание темы управляются только этими переключателями — системная настройка Windows «Эффекты анимации» на них не влияет."
+                                       TextWrapping="Wrap"
+                                       FontFamily="{StaticResource YoinksFontUi}"
+                                       FontSize="{StaticResource YoinksTypeFootnote}"
+                                       Foreground="{ThemeResource YoinksTextSecondarySolidBrush}" />
+                        </StackPanel>
+                    </controls:SquircleCard>
+                </StackPanel>
+
+                <!-- Completion notification (Dynamic Island pill) -->
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Уведомление о загрузке"
+                               Style="{StaticResource YoinksSectionLabelStyle}"
+                               Margin="0" />
+                    <controls:SquircleCard CornerRadius="{StaticResource YoinksCornerPanel}"
+                                           FillBrush="{ThemeResource YoinksSurfaceBrush}"
+                                           StrokeBrush="{ThemeResource YoinksDividerBrush}">
+                        <StackPanel Spacing="4" Padding="12,8,12,8">
+                            <CheckBox x:Name="CompletionToastCheck"
+                                      Content="Показывать пилюлю сверху экрана, когда файл сохранён"
+                                      MinHeight="32"
+                                      FontFamily="{StaticResource YoinksFontUi}"
+                                      FontSize="{StaticResource YoinksTypeSubheadline}" />
+                            <TextBlock Text="Отдельное окно поверх всех приложений: выезжает сверху по центру, раскрывается по наведению и не забирает фокус. Кнопки — открыть папку или показать файл."
+                                       TextWrapping="Wrap"
+                                       FontFamily="{StaticResource YoinksFontUi}"
+                                       FontSize="{StaticResource YoinksTypeFootnote}"
+                                       Foreground="{ThemeResource YoinksTextSecondarySolidBrush}" />
+                        </StackPanel>
+                    </controls:SquircleCard>
+                </StackPanel>
+
+                <TextBlock x:Name="CustomErrorText"
+                           Foreground="{ThemeResource YoinksStatusErrorBrush}"
+                           FontFamily="{StaticResource YoinksFontUi}"
+                           FontSize="{StaticResource YoinksTypeSubheadline}"
+                           TextWrapping="Wrap"
+                           Visibility="Collapsed" />
+            </StackPanel>
+        </ScrollViewer>
+    </StackPanel>
+</ContentDialog>
+

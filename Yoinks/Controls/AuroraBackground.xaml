@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Yoinks.Controls.AuroraBackground"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsHitTestVisible="False">
+
+    <!--
+      Appearance layer for the window. Three modes, all visualised here so the page can simply
+      collapse this control for glass:
+        ambient — shimmering gradient rendered by the native Rust renderer (240×203 BGRA frame →
+                  WriteableBitmap → GPU stretch); palette/speed come from Settings → Кастомизация.
+        solid   — flat theme colour (no animation); shown via Fallback.
+        glass   — hidden entirely: the window is transparent and the system acrylic backdrop
+                  (DesktopAcrylicBackdrop) shows a live blur of whatever is behind the window.
+      A theme-aware scrim above the image guarantees text contrast in ambient mode.
+    -->
+    <Grid x:Name="Root" IsHitTestVisible="False" Background="Transparent">
+        <Border x:Name="Fallback" Background="{ThemeResource AuroraFallbackBrush}" Visibility="Collapsed" />
+
+        <Image x:Name="Surface"
+               Stretch="UniformToFill"
+               IsHitTestVisible="False"
+               AutomationProperties.AccessibilityView="Raw" />
+
+        <!-- Theme-aware readability scrim; change alpha in Light.xaml / Dark.xaml. -->
+        <Border x:Name="Scrim" Background="{ThemeResource AuroraScrimBrush}" IsHitTestVisible="False" />
+    </Grid>
+</UserControl>

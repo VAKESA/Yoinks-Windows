@@ -1,0 +1,794 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Yoinks control styles — Apple-inspired precision editorial system (from the attached brief).
+
+  Component grammar:
+    - Filled action:   #0071e3 capsule, white 17/semibold label — the one decisive action
+    - Secondary action: white/graphite capsule with a soft #d2d2d7 border, ink label
+    - Quiet action:    link-blue capsule text (#0066cc light / #2997ff dark)
+    - Circular controls: 44px icon buttons, 40px in-field paste button, circular keycaps
+    - Fields:          border-led white/graphite fill, #86868b outline, 10px radius
+    - Cards:           18px continuous corners, soft border, no heavy shadows
+-->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ===================== Border-led link field ===================== -->
+    <!--
+      The field's fill and outline are drawn by the parent Border (White / #86868b light,
+      #1d1d1f / #424245 dark), so the TextBox itself is transparent and spans the whole control.
+      The stock WinUI TextBox template never binds VerticalContentAlignment on its content
+      ScrollViewer, so this template centres content on both axes. Symmetric 48px padding leaves
+      room for the leading link glyph and the circular paste button.
+    -->
+    <Style x:Key="YoinksUrlBoxStyle" TargetType="TextBox">
+        <Setter Property="FontFamily" Value="{StaticResource YoinksFontUi}" />
+        <Setter Property="FontSize" Value="{StaticResource YoinksTypeBody}" />
+        <Setter Property="FontWeight" Value="{StaticResource YoinksWeightRegular}" />
+        <Setter Property="Foreground" Value="{ThemeResource YoinksTextPrimaryBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="{StaticResource YoinksFieldTextPadding}" />
+        <Setter Property="MinHeight" Value="{StaticResource YoinksFieldHeight}" />
+        <Setter Property="Height" Value="{StaticResource YoinksFieldHeight}" />
+        <Setter Property="CornerRadius" Value="{StaticResource YoinksCornerControl}" />
+        <Setter Property="SelectionHighlightColor" Value="{ThemeResource YoinksAccentBrush}" />
+        <Setter Property="PlaceholderForeground" Value="{ThemeResource YoinksTextTertiarySolidBrush}" />
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="UseSystemFocusVisuals" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Grid x:Name="RootGrid"
+                          Background="{TemplateBinding Background}"
+                          CornerRadius="{TemplateBinding CornerRadius}">
+
+                        <ScrollViewer x:Name="ContentElement"
+                                      Padding="{TemplateBinding Padding}"
+                                      HorizontalScrollMode="Disabled"
+                                      HorizontalScrollBarVisibility="Hidden"
+                                      VerticalScrollMode="Disabled"
+                                      VerticalScrollBarVisibility="Hidden"
+                                      VerticalAlignment="Center"
+                                      HorizontalAlignment="Stretch"
+                                      IsTabStop="False"
+                                      AutomationProperties.AccessibilityView="Raw"
+                                      ZoomMode="Disabled" />
+
+                        <ContentPresenter x:Name="PlaceholderTextContentPresenter"
+                                          Content="{TemplateBinding PlaceholderText}"
+                                          Foreground="{TemplateBinding PlaceholderForeground}"
+                                          Padding="{TemplateBinding Padding}"
+                                          TextWrapping="NoWrap"
+                                          VerticalAlignment="Center"
+                                          HorizontalAlignment="Stretch"
+                                          HorizontalContentAlignment="Center"
+                                          IsHitTestVisible="False"
+                                          AutomationProperties.AccessibilityView="Raw" />
+
+                        <!-- The blue focus signal is drawn by MainPage as an overlay inside the
+                             field Border. Drawing it inside this TextBox template put the bottom
+                             edge outside the parent Border's 1px-inset clip, leaving an open
+                             three-sided outline. -->
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===================== Filled action: capsule ===================== -->
+    <Style x:Key="YoinksPrimaryButtonStyle" TargetType="Button">
+        <Setter Property="FontFamily" Value="{StaticResource YoinksFontUi}" />
+        <Setter Property="FontSize" Value="{StaticResource YoinksTypeHeadline}" />
+        <Setter Property="FontWeight" Value="{StaticResource YoinksWeightSemibold}" />
+        <Setter Property="Foreground" Value="{ThemeResource YoinksOnAccentBrush}" />
+        <Setter Property="Background" Value="{ThemeResource YoinksAccentBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="24,0,24,0" />
+        <Setter Property="MinHeight" Value="{StaticResource YoinksControlHeight}" />
+        <Setter Property="Height" Value="{StaticResource YoinksControlHeight}" />
+        <Setter Property="MinWidth" Value="88" />
+        <Setter Property="CornerRadius" Value="{StaticResource YoinksCornerCapsule}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <!-- No accent on the root: the accent and the neutral disabled fill are two
+                         sibling layers swapped by the Disabled state. A disabled button therefore
+                         can never reveal a blue plate underneath its grey capsule. -->
+                    <Grid x:Name="Root"
+                          Background="Transparent"
+                          CornerRadius="{TemplateBinding CornerRadius}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Overlay"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0.12" Duration="0:0:0.18">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Overlay"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0.22" Duration="0:0:0.14">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </VisualState>
+                                <!-- Disabled swaps to a neutral capsule and a readable grey label. -->
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="ContentHost.Foreground" Value="{ThemeResource YoinksDisabledForegroundBrush}" />
+                                    </VisualState.Setters>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="AccentFill"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0" Duration="0" />
+                                        <DoubleAnimation Storyboard.TargetName="DisabledFill"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1" Duration="0" />
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <Border x:Name="AccentFill"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                IsHitTestVisible="False" />
+
+                        <Border x:Name="DisabledFill"
+                                Background="{ThemeResource YoinksDisabledFillBrush}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Opacity="0"
+                                IsHitTestVisible="False" />
+
+                        <!-- Hover/press veil: one accent, no second fill colour. -->
+                        <Border x:Name="Overlay"
+                                Background="{ThemeResource YoinksTextPrimaryBrush}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Opacity="0"
+                                IsHitTestVisible="False" />
+
+                        <ContentPresenter x:Name="ContentHost"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          Foreground="{TemplateBinding Foreground}"
+                                          Padding="{TemplateBinding Padding}"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          IsHitTestVisible="False" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===================== Secondary action: bordered capsule ===================== -->
+    <Style x:Key="YoinksSecondaryButtonStyle" TargetType="Button">
+        <Setter Property="FontFamily" Value="{StaticResource YoinksFontUi}" />
+        <Setter Property="FontSize" Value="{StaticResource YoinksTypeHeadline}" />
+        <Setter Property="FontWeight" Value="{StaticResource YoinksWeightSemibold}" />
+        <Setter Property="Foreground" Value="{ThemeResource YoinksTextPrimaryBrush}" />
+        <Setter Property="Background" Value="{ThemeResource YoinksSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource YoinksDividerBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="20,0,20,0" />
+        <Setter Property="MinHeight" Value="{StaticResource YoinksControlHeight}" />
+        <Setter Property="Height" Value="{StaticResource YoinksControlHeight}" />
+        <Setter Property="CornerRadius" Value="{StaticResource YoinksCornerCapsule}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="Root"
+                          Background="{TemplateBinding Background}"
+                          BorderBrush="{TemplateBinding BorderBrush}"
+                          BorderThickness="{TemplateBinding BorderThickness}"
+                          CornerRadius="{TemplateBinding CornerRadius}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1" Duration="0:0:0.18">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="HoverBorder"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1" Duration="0:0:0.18">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1" Duration="0:0:0.12" />
+                                        <DoubleAnimation Storyboard.TargetName="HoverBorder"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1" Duration="0:0:0.12" />
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="ContentHost"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0.4" Duration="0" />
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <Border x:Name="HoverLayer"
+                                Background="{ThemeResource YoinksRowBackgroundHoverBrush}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Opacity="0"
+                                IsHitTestVisible="False" />
+
+                        <!-- Hover fills the outline too: a soft border ring fades in above the
+                             base border, so the whole capsule visibly "fills" on hover/press. -->
+                        <Border x:Name="HoverBorder"
+                                BorderBrush="{ThemeResource YoinksFieldBorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Opacity="0"
+                                IsHitTestVisible="False" />
+
+                        <ContentPresenter x:Name="ContentHost"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          Foreground="{TemplateBinding Foreground}"
+                                          Padding="{TemplateBinding Padding}"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          IsHitTestVisible="False" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Compact primary capsule for the settings dialog (36 high). -->
+    <Style x:Key="YoinksCompactPrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource YoinksPrimaryButtonStyle}">
+        <Setter Property="Height" Value="36" />
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="MinWidth" Value="72" />
+        <Setter Property="FontSize" Value="{StaticResource YoinksTypeSubheadline}" />
+        <Setter Property="Padding" Value="16,0,16,0" />
+        <Setter Property="CornerRadius" Value="18" />
+    </Style>
+
+    <!-- Compact secondary capsule for dense dialog rows (36 high, still above the 32px floor). -->
+    <Style x:Key="YoinksCompactSecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource YoinksSecondaryButtonStyle}">
+        <Setter Property="Height" Value="32" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="MinWidth" Value="64" />
+        <Setter Property="FontSize" Value="{StaticResource YoinksTypeSubheadline}" />
+        <Setter Property="Padding" Value="12,0,12,0" />
+        <Setter Property="CornerRadius" Value="16" />
+    </Style>
+
+    <!-- ===================== Quiet action: link-blue capsule ===================== -->
+    <Style x:Key="YoinksQuietButtonStyle" TargetType="Button">
+        <Setter Property="FontFamily" Value="{StaticResource YoinksFontUi}" />
+        <Setter Property="FontSize" Value="{StaticResource YoinksTypeSubheadline}" />
+        <Setter Property="FontWeight" Value="{StaticResource YoinksWeightSemibold}" />
+        <Setter Property="Foreground" Value="{ThemeResource YoinksAuroraLinkBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="14,0,14,0" />
+        <Setter Property="MinHeight" Value="{StaticResource YoinksTouchTarget}" />
+        <Setter Property="Height" Value="{StaticResource YoinksTouchTarget}" />
+        <Setter Property="CornerRadius" Value="{StaticResource YoinksCornerCapsule}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="Root"
+                          Background="{TemplateBinding Background}"
+                          CornerRadius="{TemplateBinding CornerRadius}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0.07" Duration="0:0:0.16">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0.13" Duration="0:0:0.12" />
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="ContentHost"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0.4" Duration="0" />
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <Border x:Name="HoverLayer"
+                                Background="{ThemeResource YoinksTextPrimaryBrush}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Opacity="0"
+                                IsHitTestVisible="False" />
+
+                        <ContentPresenter x:Name="ContentHost"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          Foreground="{TemplateBinding Foreground}"
+                                          Padding="{TemplateBinding Padding}"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          IsHitTestVisible="False" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===================== Circular icon buttons ===================== -->
+    <!-- One template for the bar controls and the in-field paste button: circular geometry
+         (50% radius), 44px hit area (40px in-field), hover/press/focus states. -->
+    <Style x:Key="YoinksIconButtonBaseStyle" TargetType="Button">
+        <Setter Property="FontFamily" Value="{StaticResource YoinksFontIcon}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="Foreground" Value="{ThemeResource YoinksTextSecondarySolidBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="MinWidth" Value="{StaticResource YoinksTouchTarget}" />
+        <Setter Property="MinHeight" Value="{StaticResource YoinksTouchTarget}" />
+        <Setter Property="Width" Value="{StaticResource YoinksTouchTarget}" />
+        <Setter Property="Height" Value="{StaticResource YoinksTouchTarget}" />
+        <Setter Property="CornerRadius" Value="22" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="Root"
+                          Background="{TemplateBinding Background}"
+                          CornerRadius="{TemplateBinding CornerRadius}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1" Duration="0:0:0.14" />
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1" Duration="0:0:0.14" />
+                                        </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="ContentHost"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0.35" Duration="0" />
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <Border x:Name="HoverLayer"
+                                Background="{ThemeResource YoinksRowBackgroundHoverBrush}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Opacity="0"
+                                IsHitTestVisible="False" />
+
+                        <ContentPresenter x:Name="ContentHost"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          Foreground="{TemplateBinding Foreground}"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          IsHitTestVisible="False" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Bar action: quiet ink/neutral icons; the blue accent stays reserved for actions. -->
+    <Style x:Key="YoinksIconButtonStyle" TargetType="Button" BasedOn="{StaticResource YoinksIconButtonBaseStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource YoinksTextPrimaryBrush}" />
+    </Style>
+
+    <!-- In-field action: paste button inside the filled field with no frame of its own. -->
+    <Style x:Key="YoinksFieldIconButtonStyle" TargetType="Button" BasedOn="{StaticResource YoinksIconButtonBaseStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource YoinksTextSecondarySolidBrush}" />
+        <Setter Property="Width" Value="40" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="CornerRadius" Value="20" />
+    </Style>
+
+    <!-- ===================== List row ===================== -->
+    <!-- Square row inside the 18px card; the Grid's CornerRadius clips it to the card outline. -->
+    <Style x:Key="YoinksFormatRowStyle" TargetType="Button">
+        <Setter Property="FontFamily" Value="{StaticResource YoinksFontUi}" />
+        <Setter Property="Background" Value="{ThemeResource YoinksRowBackgroundBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="{StaticResource YoinksCellPadding}" />
+        <Setter Property="MinHeight" Value="{StaticResource YoinksRowMinHeight}" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="Root"
+                          Background="{TemplateBinding Background}"
+                          CornerRadius="{TemplateBinding CornerRadius}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1" Duration="0:0:0.18">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1" Duration="0:0:0.14" />
+                                        </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="ContentHost"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0.4" Duration="0" />
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+
+                            <!-- Selection is a tint fill that fades in/out; the row label and icon
+                                 are never animated, so glyphs stay crisp. Driven by the attached
+                                 SelectionState.IsSelected flag on the button. -->
+                            <VisualStateGroup x:Name="SelectionStates">
+                                <VisualState x:Name="Unselected">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="SelectionLayer"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0" Duration="0:0:0.16">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Selected">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="SelectionLayer"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1" Duration="0:0:0.2">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <Border x:Name="SelectionLayer"
+                                Background="{ThemeResource YoinksRowBackgroundSelectedBrush}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Opacity="0"
+                                IsHitTestVisible="False" />
+
+                        <Border x:Name="HoverLayer"
+                                Background="{ThemeResource YoinksRowBackgroundHoverBrush}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Opacity="0"
+                                IsHitTestVisible="False" />
+
+                        <ContentPresenter x:Name="ContentHost"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          Foreground="{TemplateBinding Foreground}"
+                                          Padding="{TemplateBinding Padding}"
+                                          HorizontalAlignment="Stretch"
+                                          VerticalAlignment="Center"
+                                          IsHitTestVisible="False" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===================== Text roles ===================== -->
+    <!-- Compact border-led field used inside the settings dialog. -->
+    <Style x:Key="YoinksFilledFieldStyle" TargetType="TextBox">
+        <Setter Property="FontFamily" Value="{StaticResource YoinksFontUi}" />
+        <Setter Property="FontSize" Value="{StaticResource YoinksTypeCallout}" />
+        <Setter Property="Foreground" Value="{ThemeResource YoinksTextPrimaryBrush}" />
+        <Setter Property="Background" Value="{ThemeResource YoinksFieldBackgroundBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{ThemeResource YoinksFieldBorderBrush}" />
+        <Setter Property="Padding" Value="14,0,14,0" />
+        <Setter Property="MinHeight" Value="{StaticResource YoinksTouchTarget}" />
+        <Setter Property="Height" Value="{StaticResource YoinksTouchTarget}" />
+        <Setter Property="CornerRadius" Value="{StaticResource YoinksCornerControl}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="SelectionHighlightColor" Value="{ThemeResource YoinksAccentBrush}" />
+        <Setter Property="PlaceholderForeground" Value="{ThemeResource YoinksTextTertiarySolidBrush}" />
+        <!-- Explicit template: the stock TextBox leaves its ScrollViewer stretched to the top of
+             the 40px field, so the value sits off-centre. Centring the text host vertically fixes
+             the hotkey field (the URL field has its own centred template for the same reason). -->
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Grid x:Name="RootGrid"
+                          Background="{TemplateBinding Background}"
+                          BorderBrush="{TemplateBinding BorderBrush}"
+                          BorderThickness="{TemplateBinding BorderThickness}"
+                          CornerRadius="{TemplateBinding CornerRadius}">
+                        <ScrollViewer x:Name="ContentElement"
+                                      Padding="{TemplateBinding Padding}"
+                                      Margin="{TemplateBinding BorderThickness}"
+                                      HorizontalScrollMode="Disabled"
+                                      HorizontalScrollBarVisibility="Hidden"
+                                      VerticalScrollMode="Disabled"
+                                      VerticalScrollBarVisibility="Hidden"
+                                      VerticalAlignment="Center"
+                                      HorizontalAlignment="Stretch"
+                                      IsTabStop="False"
+                                      AutomationProperties.AccessibilityView="Raw"
+                                      ZoomMode="Disabled" />
+                        <ContentPresenter x:Name="PlaceholderTextContentPresenter"
+                                          Content="{TemplateBinding PlaceholderText}"
+                                          Foreground="{TemplateBinding PlaceholderForeground}"
+                                          Padding="{TemplateBinding Padding}"
+                                          Margin="{TemplateBinding BorderThickness}"
+                                          TextWrapping="NoWrap"
+                                          VerticalAlignment="Center"
+                                          HorizontalAlignment="Stretch"
+                                          HorizontalContentAlignment="Left"
+                                          IsHitTestVisible="False"
+                                          AutomationProperties.AccessibilityView="Raw" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Section header: control-label size, secondary neutral, inset 16 to align with cell text. -->
+    <Style x:Key="YoinksSectionLabelStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource YoinksFontUi}" />
+        <Setter Property="FontSize" Value="{StaticResource YoinksTypeSubheadline}" />
+        <Setter Property="FontWeight" Value="{StaticResource YoinksWeightSemibold}" />
+        <Setter Property="Foreground" Value="{ThemeResource YoinksOnAuroraSecondaryBrush}" />
+        <Setter Property="Margin" Value="16,0,0,0" />
+    </Style>
+
+    <!-- Page title: Promo Display scale, tight tracking. -->
+    <Style x:Key="YoinksScreenTitleStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource YoinksFontDisplay}" />
+        <Setter Property="FontSize" Value="{StaticResource YoinksTypeLargeTitle}" />
+        <Setter Property="FontWeight" Value="{StaticResource YoinksWeightSemibold}" />
+        <Setter Property="CharacterSpacing" Value="-10" />
+        <Setter Property="Foreground" Value="{ThemeResource YoinksTextPrimaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- Media / result heading: Utility Heading scale, one step below the page title. -->
+    <Style x:Key="YoinksMediaTitleStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource YoinksFontDisplay}" />
+        <Setter Property="FontSize" Value="{StaticResource YoinksTypeTitle1}" />
+        <Setter Property="FontWeight" Value="{StaticResource YoinksWeightSemibold}" />
+        <Setter Property="CharacterSpacing" Value="-10" />
+        <Setter Property="Foreground" Value="{ThemeResource YoinksTextPrimaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="YoinksFootnoteStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource YoinksFontUi}" />
+        <Setter Property="FontSize" Value="{StaticResource YoinksTypeFootnote}" />
+        <Setter Property="Foreground" Value="{ThemeResource YoinksTextSecondarySolidBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="YoinksMonoTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource YoinksFontMono}" />
+        <Setter Property="FontSize" Value="{StaticResource YoinksTypeMono}" />
+        <Setter Property="Foreground" Value="{ThemeResource YoinksTextSecondarySolidBrush}" />
+        <Setter Property="IsTextSelectionEnabled" Value="True" />
+    </Style>
+
+    <!-- ===================== Progress ===================== -->
+    <Style x:Key="YoinksProgressBarStyle" TargetType="ProgressBar">
+        <Setter Property="Height" Value="6" />
+        <Setter Property="Minimum" Value="0" />
+        <Setter Property="Maximum" Value="1" />
+        <Setter Property="Foreground" Value="{ThemeResource YoinksProgressFillBrush}" />
+        <Setter Property="Background" Value="{ThemeResource YoinksProgressTrackBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="3" />
+    </Style>
+
+    <!-- ===================== Personalisation controls ===================== -->
+    <!-- Compact swatch button for accent / palette choices. Transparent chrome, hover fill,
+         content is a small gradient/colour chip supplied by the caller. -->
+    <Style x:Key="YoinksSwatchButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="4" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="Root" Background="Transparent" CornerRadius="{TemplateBinding CornerRadius}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1" Duration="0:0:0.14" />
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1" Duration="0:0:0.10" />
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Disabled" />
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Border x:Name="HoverLayer" Background="{ThemeResource YoinksRowBackgroundHoverBrush}"
+                                CornerRadius="{TemplateBinding CornerRadius}" Opacity="0" IsHitTestVisible="False" />
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          Padding="{TemplateBinding Padding}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          IsHitTestVisible="False" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===================== Grouped containers ===================== -->
+    <!-- Footer folder label: quiet, clickable capsule that opens the folder picker. Only the
+         hover fill animates; the icon/label are never transformed. -->
+    <Style x:Key="YoinksFooterLinkButtonStyle" TargetType="Button">
+        <Setter Property="FontFamily" Value="{StaticResource YoinksFontUi}" />
+        <Setter Property="FontSize" Value="{StaticResource YoinksTypeCaption}" />
+        <Setter Property="Foreground" Value="{ThemeResource YoinksOnAuroraSecondaryBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="10,0,10,0" />
+        <Setter Property="MinHeight" Value="{StaticResource YoinksTouchTarget}" />
+        <Setter Property="Height" Value="{StaticResource YoinksTouchTarget}" />
+        <Setter Property="CornerRadius" Value="22" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="Root"
+                          Background="{TemplateBinding Background}"
+                          CornerRadius="{TemplateBinding CornerRadius}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1" Duration="0:0:0.16">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1" Duration="0:0:0.12" />
+                                        </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="ContentHost"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0.4" Duration="0" />
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <Border x:Name="HoverLayer"
+                                Background="{ThemeResource YoinksRowBackgroundHoverBrush}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Opacity="0"
+                                IsHitTestVisible="False" />
+
+                        <ContentPresenter x:Name="ContentHost"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          Foreground="{TemplateBinding Foreground}"
+                                          Padding="{TemplateBinding Padding}"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          IsHitTestVisible="False" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===================== Grouped containers ===================== -->
+    <!-- Thin separator with a 16px leading inset, aligned with cell text. -->
+    <Style x:Key="YoinksHairlineStyle" TargetType="Border">
+        <Setter Property="Height" Value="{StaticResource YoinksStrokeHairline}" />
+        <Setter Property="Background" Value="{ThemeResource YoinksDividerBrush}" />
+        <Setter Property="Margin" Value="16,0,0,0" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+
+</ResourceDictionary>

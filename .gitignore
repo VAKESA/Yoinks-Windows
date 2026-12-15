@@ -1,0 +1,37 @@
+﻿# Build output
+bin/
+obj/
+dist/
+*.user
+*.suo
+.vs/
+
+# Test results
+TestResults/
+*.trx
+
+# Local scratch / probes
+_probe/
+_probe-tools/
+docs/probe/logs/
+*.log
+
+# Local tooling downloads (Inno Setup, gh CLI, portable Rust target, screenshots tooling)
+tools/release/
+tools/backdrop-verify/bin/
+tools/backdrop-verify/obj/
+
+# Local-only reference / old build snapshots
+yoinks-main/
+old-check/
+
+# Environment / secrets — never commit
+.env
+.env.*
+*.pem
+*.pfx
+*.key
+secrets*.json
+# Rust build output
+native/yoinks-backdrop/target/
+

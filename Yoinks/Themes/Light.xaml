@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Yoinks light palette — Apple's precision editorial / retail language.
+
+  Neutral triad: pale Apple gray #f5f5f7 canvas, pure white #ffffff cards, near-black ink #1d1d1f.
+  One blue family: #0071e3 for actions and focus, #0066cc for inline links.
+  Containment is border-led: #86868b for fields, #d2d2d7 for soft borders and dividers.
+-->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ===================== Backgrounds ===================== -->
+    <!-- Pale Apple Gray canvas -->
+    <SolidColorBrush x:Key="YoinksPageBackgroundBrush" Color="#FFF5F5F7" />
+    <!-- Pure White Canvas for cards -->
+    <SolidColorBrush x:Key="YoinksSurfaceBrush" Color="#FFFFFFFF" />
+
+    <!-- ===================== Accent family ===================== -->
+    <!-- Apple Action Blue: primary action fill and focus-signaling accent -->
+    <SolidColorBrush x:Key="YoinksAccentBrush" Color="#FF0071E3" />
+    <SolidColorBrush x:Key="YoinksAccentHoverBrush" Color="#FF0077ED" />
+    <SolidColorBrush x:Key="YoinksAccentPressedBrush" Color="#FF0068D4" />
+    <SolidColorBrush x:Key="YoinksAccentSoftBrush" Color="#1A0071E3" />
+    <SolidColorBrush x:Key="YoinksOnAccentBrush" Color="#FFFFFFFF" />
+    <!-- Body Link Blue: inline/quiet text actions -->
+    <SolidColorBrush x:Key="YoinksLinkBrush" Color="#FF0066CC" />
+
+    <!-- ===================== Text hierarchy ===================== -->
+    <!-- Near-Black Ink -->
+    <SolidColorBrush x:Key="YoinksTextPrimaryBrush" Color="#FF1D1D1F" />
+    <!-- Secondary Neutral Gray: 4.9:1 on #f5f5f7, 5.5:1 on white -->
+    <SolidColorBrush x:Key="YoinksTextSecondarySolidBrush" Color="#FF6E6E73" />
+    <!-- Mid Border Gray: placeholders and decorative icons only -->
+    <SolidColorBrush x:Key="YoinksTextTertiarySolidBrush" Color="#FF86868B" />
+
+    <!-- ===================== Fields & state fills ===================== -->
+    <!-- Border-led field: white fill, #86868b outline; focus uses the action blue -->
+    <SolidColorBrush x:Key="YoinksFieldBackgroundBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="YoinksFieldBorderBrush" Color="#FF86868B" />
+    <SolidColorBrush x:Key="YoinksFieldBorderFocusBrush" Color="#FF0071E3" />
+    <SolidColorBrush x:Key="YoinksFocusRingBrush" Color="#FF0071E3" />
+    <!-- Disabled capsule: neutral fill, readable grey label -->
+    <SolidColorBrush x:Key="YoinksDisabledFillBrush" Color="#FFE8E8ED" />
+    <SolidColorBrush x:Key="YoinksDisabledForegroundBrush" Color="#FF59595E" />
+
+    <!-- ===================== Cards, rows, separators ===================== -->
+    <SolidColorBrush x:Key="YoinksRowBackgroundBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="YoinksRowBackgroundHoverBrush" Color="#FFF5F5F7" />
+    <!-- Selected row: quiet blue tint + blue check, rare use of the accent -->
+    <SolidColorBrush x:Key="YoinksRowBackgroundSelectedBrush" Color="#FFEAF3FE" />
+    <SolidColorBrush x:Key="YoinksRowBorderBrush" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="YoinksRowBorderSelectedBrush" Color="#FF0071E3" />
+    <!-- Soft Border Gray: dividers and restrained outlines -->
+    <SolidColorBrush x:Key="YoinksDividerBrush" Color="#FFD2D2D7" />
+
+    <SolidColorBrush x:Key="YoinksProgressTrackBrush" Color="#FFD2D2D7" />
+    <SolidColorBrush x:Key="YoinksProgressFillBrush" Color="#FF0071E3" />
+
+    <!-- ===================== Functional status (brief notes gap; kept minimal) ===================== -->
+    <SolidColorBrush x:Key="YoinksStatusOkBrush" Color="#FF1F7A3A" />
+    <SolidColorBrush x:Key="YoinksStatusWarnBrush" Color="#FF9A4A00" />
+    <SolidColorBrush x:Key="YoinksStatusErrorBrush" Color="#FFC4001A" />
+
+    <!-- Circular keycap for 1–9 quick-pick numbers -->
+    <SolidColorBrush x:Key="YoinksChipBackgroundBrush" Color="#FFF5F5F7" />
+    <SolidColorBrush x:Key="YoinksChipTextBrush" Color="#FF6E6E73" />
+
+    <!-- Window caption glyph colour (read from code by MainWindow) -->
+    <Color x:Key="YoinksCaptionForegroundColor">#FF1D1D1F</Color>
+
+    <!-- ===================== Ambient gradient background (light = pastel dawn) ===================== -->
+    <SolidColorBrush x:Key="AuroraSkyBrush" Color="#FFF5F5F7" />
+    <!-- Glass mode: a soft white tint keeps copy on the blurred desktop readable. -->
+    <SolidColorBrush x:Key="YoinksGlassScrimBrush" Color="#99F5F5F7" />
+    <!-- Shown only if the native Rust backdrop DLL is missing: a static pastel fallback. -->
+    <LinearGradientBrush x:Key="AuroraFallbackBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FFE9E9FB" Offset="0" />
+        <GradientStop Color="#FFCFDDF9" Offset="0.45" />
+        <GradientStop Color="#FFF6D3EC" Offset="1" />
+    </LinearGradientBrush>
+    <RadialGradientBrush x:Key="AuroraBlob1Brush" Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+        <GradientStop Color="#ADA5B4FC" Offset="0" />
+        <GradientStop Color="#6693C5FD" Offset="0.5" />
+        <GradientStop Color="#1F93C5FD" Offset="0.82" />
+        <GradientStop Color="#0093C5FD" Offset="1" />
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="AuroraBlob2Brush" Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+        <GradientStop Color="#998DB8FF" Offset="0" />
+        <GradientStop Color="#598DB8FF" Offset="0.5" />
+        <GradientStop Color="#1A8DB8FF" Offset="0.82" />
+        <GradientStop Color="#008DB8FF" Offset="1" />
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="AuroraBlob3Brush" Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+        <GradientStop Color="#B8C4B5FD" Offset="0" />
+        <GradientStop Color="#70C4B5FD" Offset="0.52" />
+        <GradientStop Color="#24C4B5FD" Offset="0.82" />
+        <GradientStop Color="#00C4B5FD" Offset="1" />
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="AuroraBlob4Brush" Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+        <GradientStop Color="#A8F0ABFC" Offset="0" />
+        <GradientStop Color="#62F0ABFC" Offset="0.5" />
+        <GradientStop Color="#1FF0ABFC" Offset="0.82" />
+        <GradientStop Color="#00F0ABFC" Offset="1" />
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="AuroraBlob5Brush" Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+        <GradientStop Color="#8CFDA4AF" Offset="0" />
+        <GradientStop Color="#52FDA4AF" Offset="0.5" />
+        <GradientStop Color="#1AFDA4AF" Offset="0.82" />
+        <GradientStop Color="#00FDA4AF" Offset="1" />
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="AuroraBlob6Brush" Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+        <GradientStop Color="#7CE9D5FF" Offset="0" />
+        <GradientStop Color="#47E9D5FF" Offset="0.5" />
+        <GradientStop Color="#17E9D5FF" Offset="0.82" />
+        <GradientStop Color="#00E9D5FF" Offset="1" />
+    </RadialGradientBrush>
+    <!-- Pale wash: keeps dark ink text at high contrast while the pastel ribbons show through. -->
+    <LinearGradientBrush x:Key="AuroraScrimBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#E6F5F5F7" Offset="0" />
+        <GradientStop Color="#99F5F5F7" Offset="0.1" />
+        <GradientStop Color="#59F5F5F7" Offset="0.24" />
+        <GradientStop Color="#59F5F5F7" Offset="0.62" />
+        <GradientStop Color="#99F5F5F7" Offset="0.84" />
+        <GradientStop Color="#E6F5F5F7" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="AuroraBarBrush" Color="#E6F5F5F7" />
+
+    <!-- Completion "Dynamic Island" pill (separate topmost window): solid, theme-matched. -->
+    <SolidColorBrush x:Key="YoinksIslandSurfaceBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="YoinksIslandBorderBrush" Color="#FFD2D2D7" />
+    <SolidColorBrush x:Key="YoinksIslandSecondaryBrush" Color="#FFF2F2F4" />
+    <SolidColorBrush x:Key="YoinksIslandIconWellBrush" Color="#FFF0F7F1" />
+    <SolidColorBrush x:Key="YoinksIslandShadowBrush" Color="#22000000" />
+
+    <!-- Text roles for copy that sits directly on the aurora instead of on a card. -->
+    <SolidColorBrush x:Key="YoinksOnAuroraSecondaryBrush" Color="#FF3A3A3C" />
+    <SolidColorBrush x:Key="YoinksAuroraLinkBrush" Color="#FF0057B8" />
+
+</ResourceDictionary>

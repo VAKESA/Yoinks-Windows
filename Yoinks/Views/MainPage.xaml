@@ -1,0 +1,683 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Yoinks.Views.MainPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:controls="using:Yoinks.Controls"
+    xmlns:vm="using:Yoinks.ViewModels"
+    mc:Ignorable="d">
+
+    <Grid x:Name="RootGrid" Background="{ThemeResource YoinksPageBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Ambient aurora: full-window night sky / pastel dawn behind every row. Top bar and
+             footer are transparent so the light curtains run edge to edge; cards sit on top. -->
+        <controls:AuroraBackground x:Name="Aurora" Grid.RowSpan="3" />
+
+        <!-- Glass mode only: a soft theme tint over the acrylic so text sitting directly on the
+             blurred desktop stays readable; cards add their own translucent body on top. -->
+        <Border x:Name="GlassScrim"
+                Grid.RowSpan="3"
+                Background="{ThemeResource YoinksGlassScrimBrush}"
+                IsHitTestVisible="False"
+                Visibility="Collapsed" />
+
+        <!-- ===================== Navigation bar ===================== -->
+        <!-- Full-bleed and square, sharing the page background. A rounded "floating" bar left
+             wedges of background visible in the corners and read as a separate surface; the bar
+             now sits flush and is separated from content by a single hairline. -->
+        <Grid x:Name="NavigationBar" Grid.Row="0"
+              Height="{StaticResource YoinksToolbarHeight}"
+              Background="Transparent">
+            <Grid Padding="16,0,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Wordmark: product identity in the bar. The page heading below names the task. -->
+                <StackPanel Grid.Column="0"
+                            Orientation="Horizontal"
+                            Spacing="8"
+                            VerticalAlignment="Center">
+                    <FontIcon Glyph="&#xE896;" FontSize="18"
+                              FontFamily="{StaticResource YoinksFontIcon}"
+                              Foreground="{ThemeResource YoinksTextPrimaryBrush}"
+                              VerticalAlignment="Center" />
+                    <TextBlock Text="Yoinks"
+                               VerticalAlignment="Center"
+                               FontFamily="{StaticResource YoinksFontDisplay}"
+                               FontSize="{StaticResource YoinksTypeHeadline}"
+                               FontWeight="{StaticResource YoinksWeightSemibold}"
+                               Foreground="{ThemeResource YoinksTextPrimaryBrush}" />
+                </StackPanel>
+
+                <Grid Grid.Column="1" x:Name="DragRegion" Background="Transparent" />
+
+                <!-- App actions live left of the window caption buttons; the right margin is set at
+                     runtime to the measured caption inset + a gap. -->
+                <StackPanel Grid.Column="2"
+                            x:Name="HeaderActions"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            Spacing="4"
+                            Margin="0,0,152,0">
+                    <!-- Theme switch: shows the mode it will switch to — sun while dark, moon while
+                         light. Clicking sets an explicit Light/Dark theme; Auto stays available in
+                         Settings. -->
+                    <Button x:Name="ThemeToggleButton"
+                            Style="{StaticResource YoinksIconButtonStyle}"
+                            ToolTipService.ToolTip="Переключить на светлую тему"
+                            AutomationProperties.Name="Переключить на светлую тему"
+                            Click="OnThemeToggleClick">
+                        <FontIcon x:Name="ThemeToggleGlyph"
+                                  Glyph="&#xE706;"
+                                  FontSize="16"
+                                  FontFamily="{StaticResource YoinksFontIcon}" />
+                    </Button>
+
+                    <Button x:Name="SettingsButton"
+                            Style="{StaticResource YoinksIconButtonStyle}"
+                            ToolTipService.ToolTip="Настройки"
+                            AutomationProperties.Name="Настройки"
+                            Click="OnSettingsClick">
+                        <FontIcon Glyph="&#xE713;" FontSize="16" FontFamily="{StaticResource YoinksFontIcon}" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <Border Height="1" VerticalAlignment="Bottom"
+                    Background="{ThemeResource YoinksDividerBrush}" />
+        </Grid>
+
+        <!-- ===================== Content ===================== -->
+        <!-- Row 0 scrolls; row 1 is the sticky primary action for the format list, so "Скачать"
+             stays reachable however many formats there are and whatever the window height. -->
+        <Grid Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <ScrollViewer Grid.Row="0"
+                          VerticalScrollBarVisibility="Auto"
+                          VerticalScrollMode="Auto"
+                          Padding="16,0,16,0">
+            <Grid MaxWidth="{StaticResource YoinksContentMaxWidth}" HorizontalAlignment="Stretch">
+                <StackPanel Spacing="16" Margin="0,8,0,24">
+
+                    <!-- Page heading: names the task, not the product. It belongs to the start
+                         screen; once results or a state heading are shown it steps aside so two
+                         large titles never compete. -->
+                    <StackPanel x:Name="IntroHeading"
+                                Spacing="4" Margin="4,0,4,0"
+                                Visibility="{x:Bind ViewModel.ShowIntroHeading, Mode=OneWay, Converter={StaticResource BoolVisibility}}">
+                        <TextBlock Text="Скачать видео или mp3"
+                                   Style="{StaticResource YoinksScreenTitleStyle}" />
+                        <TextBlock Text="YouTube, X, Instagram, Threads и TikTok"
+                                   TextWrapping="Wrap"
+                                   FontFamily="{StaticResource YoinksFontUi}"
+                                   FontSize="{StaticResource YoinksTypeSubheadline}"
+                                   Foreground="{ThemeResource YoinksOnAuroraSecondaryBrush}" />
+                    </StackPanel>
+
+                    <!-- Dependency notice -->
+                    <controls:SquircleCard x:Name="DependencyBanner"
+                                           Visibility="{x:Bind ViewModel.HasDependencyWarning, Mode=OneWay, Converter={StaticResource BoolVisibility}}"
+                                           CornerRadius="{StaticResource YoinksCornerPanel}"
+                                           FillBrush="{ThemeResource YoinksSurfaceBrush}"
+                                           StrokeBrush="{ThemeResource YoinksDividerBrush}">
+                        <StackPanel Padding="16,12,16,12" Spacing="6">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE7BA;" FontSize="14"
+                                          FontFamily="{StaticResource YoinksFontIcon}"
+                                          Foreground="{ThemeResource YoinksStatusWarnBrush}"
+                                          VerticalAlignment="Center" />
+                                <TextBlock Text="Не все компоненты найдены"
+                                           VerticalAlignment="Center"
+                                           FontFamily="{StaticResource YoinksFontUi}"
+                                           FontSize="{StaticResource YoinksTypeSubheadline}"
+                                           FontWeight="{StaticResource YoinksWeightSemibold}"
+                                           Foreground="{ThemeResource YoinksTextPrimaryBrush}" />
+                            </StackPanel>
+                            <TextBlock Text="{x:Bind ViewModel.DependencyWarning, Mode=OneWay}"
+                                       Style="{StaticResource YoinksFootnoteStyle}" />
+                        </StackPanel>
+                    </controls:SquircleCard>
+
+                    <!-- ===================== Link entry ===================== -->
+                    <!-- One card holds the field and the one primary action. The paste action sits
+                         inside the field with no frame of its own (it is part of the input, not a
+                         second bordered control). -->
+                    <controls:SquircleCard x:Name="LinkCard"
+                                           CornerRadius="{StaticResource YoinksCornerPanel}"
+                                           FillBrush="{ThemeResource YoinksSurfaceBrush}"
+                                           StrokeBrush="{ThemeResource YoinksDividerBrush}">
+                        <StackPanel Padding="16" Spacing="12">
+
+                            <!-- Border-led field: white / graphite fill, #86868b outline. Leading link
+                                 glyph, centred text, trailing circular paste button. The focus
+                                 outline is a sibling of the field Border, exactly the same 48px
+                                 bounds and radius, so it covers the grey outline on all four sides
+                                 (previously it lived inside the TextBox, where the parent Border's
+                                 1px inset clipped its bottom edge). -->
+                            <Grid Height="{StaticResource YoinksFieldHeight}">
+                                <Border CornerRadius="{StaticResource YoinksCornerControl}"
+                                        Background="{ThemeResource YoinksFieldBackgroundBrush}"
+                                        BorderBrush="{ThemeResource YoinksFieldBorderBrush}"
+                                        BorderThickness="1">
+                                    <Grid>
+                                        <TextBox x:Name="UrlBox"
+                                                 Style="{StaticResource YoinksUrlBoxStyle}"
+                                                 PlaceholderText="Вставьте ссылку"
+                                                 Text="{x:Bind ViewModel.Url, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                 IsEnabled="{x:Bind ViewModel.IsInputEnabled, Mode=OneWay}"
+                                                 KeyDown="OnUrlBoxKeyDown"
+                                                 GotFocus="OnUrlBoxGotFocus"
+                                                 LostFocus="OnUrlBoxLostFocus"
+                                                 AutomationProperties.Name="Ссылка на материал" />
+
+                                        <!-- E71B = Link. Glyph is decorative: the placeholder and the
+                                             accessible name already say what the field is for. -->
+                                        <FontIcon Glyph="&#xE71B;" FontSize="16"
+                                                  FontFamily="{StaticResource YoinksFontIcon}"
+                                                  Foreground="{ThemeResource YoinksTextSecondarySolidBrush}"
+                                                  HorizontalAlignment="Left"
+                                                  VerticalAlignment="Center"
+                                                  Margin="20,0,0,0"
+                                                  IsHitTestVisible="False" />
+
+                                        <Button x:Name="PasteButton"
+                                                Style="{StaticResource YoinksFieldIconButtonStyle}"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Center"
+                                                Margin="0,0,4,0"
+                                                Command="{x:Bind ViewModel.PasteCommand}"
+                                                ToolTipService.ToolTip="Вставить из буфера обмена"
+                                                AutomationProperties.Name="Вставить из буфера обмена">
+                                            <FontIcon Glyph="&#xE77F;" FontSize="16" FontFamily="{StaticResource YoinksFontIcon}" />
+                                        </Button>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Blue focus signal (#0071e3 light / #2997ff dark): same bounds and
+                                     10px radius as the field, drawn above it; all four edges show. -->
+                                <Border x:Name="UrlFocusRing"
+                                        BorderBrush="{ThemeResource YoinksFocusRingBrush}"
+                                        BorderThickness="{StaticResource YoinksFocusRingThickness}"
+                                        CornerRadius="{StaticResource YoinksCornerControl}"
+                                        Opacity="0"
+                                        IsHitTestVisible="False" />
+                            </Grid>
+
+                            <Button x:Name="YoinkButton"
+                                    Style="{StaticResource YoinksPrimaryButtonStyle}"
+                                    HorizontalAlignment="Stretch"
+                                    Command="{x:Bind ViewModel.ResolveUrlCommand}"
+                                    AutomationProperties.Name="Получить форматы">
+                                <TextBlock Text="Получить форматы" />
+                            </Button>
+                        </StackPanel>
+                    </controls:SquircleCard>
+
+                    <!-- ===================== Clipboard suggestion ===================== -->
+                    <!-- A hint, not a second form block: no card surface, no border, secondary weight,
+                         one easy-to-reach action aligned with the field's right edge. -->
+                    <Grid x:Name="SuggestionPanel"
+                          Visibility="{x:Bind ViewModel.ShowClipboardSuggestion, Mode=OneWay, Converter={StaticResource BoolVisibility}}"
+                          Margin="16,0,16,0"
+                          ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <FontIcon Grid.Column="0" Glyph="&#xE71B;" FontSize="14"
+                                  FontFamily="{StaticResource YoinksFontIcon}"
+                                  Foreground="{ThemeResource YoinksOnAuroraSecondaryBrush}"
+                                  VerticalAlignment="Center" />
+
+                        <TextBlock Grid.Column="1"
+                                   Text="{x:Bind ViewModel.SuggestionLabel, Mode=OneWay}"
+                                   TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center"
+                                   FontFamily="{StaticResource YoinksFontUi}"
+                                   FontSize="{StaticResource YoinksTypeSubheadline}"
+                                   Foreground="{ThemeResource YoinksOnAuroraSecondaryBrush}" />
+
+                        <Button Grid.Column="2"
+                                Content="Вставить"
+                                Style="{StaticResource YoinksQuietButtonStyle}"
+                                Command="{x:Bind ViewModel.UseSuggestionCommand}" />
+                    </Grid>
+
+                    <!-- ===================== Empty ===================== -->
+                    <!-- A structured "content unavailable" state: mark, title and one sentence that
+                         explains what will happen, instead of bare text floating in empty space. -->
+                    <StackPanel x:Name="EmptyState"
+                                Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolVisibility}}"
+                                HorizontalAlignment="Center"
+                                MaxWidth="460"
+                                Spacing="8"
+                                Margin="0,16,0,0">
+                        <FontIcon Glyph="&#xE896;" FontSize="36"
+                                  FontFamily="{StaticResource YoinksFontIcon}"
+                                  Foreground="{ThemeResource YoinksOnAuroraSecondaryBrush}"
+                                  HorizontalAlignment="Center" />
+                        <TextBlock Text="Начните со ссылки"
+                                   TextAlignment="Center"
+                                   FontFamily="{StaticResource YoinksFontUi}"
+                                   FontSize="{StaticResource YoinksTypeTitle2}"
+                                   FontWeight="{StaticResource YoinksWeightSemibold}"
+                                   Foreground="{ThemeResource YoinksTextPrimaryBrush}" />
+                        <TextBlock Text="Покажем доступные форматы, размеры и кодеки, затем сохраним выбранный файл."
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   FontFamily="{StaticResource YoinksFontUi}"
+                                   FontSize="{StaticResource YoinksTypeBody}"
+                                   Foreground="{ThemeResource YoinksOnAuroraSecondaryBrush}" />
+
+                        <!-- First-run bootstrap -->
+                        <controls:SquircleCard CornerRadius="{StaticResource YoinksCornerPanel}"
+                                               FillBrush="{ThemeResource YoinksSurfaceBrush}"
+                                               StrokeBrush="{ThemeResource YoinksDividerBrush}"
+                                               Visibility="{x:Bind ViewModel.NeedsYtDlpDownload, Mode=OneWay, Converter={StaticResource BoolVisibility}}"
+                                               Margin="0,8,0,0">
+                            <StackPanel Padding="16" Spacing="12">
+                                <TextBlock Text="Не найден yt-dlp"
+                                           FontFamily="{StaticResource YoinksFontUi}"
+                                           FontSize="{StaticResource YoinksTypeHeadline}"
+                                           FontWeight="{StaticResource YoinksWeightSemibold}"
+                                           Foreground="{ThemeResource YoinksTextPrimaryBrush}" />
+                                <TextBlock Text="Скачайте официальную сборку — контрольная сумма проверяется автоматически."
+                                           Style="{StaticResource YoinksFootnoteStyle}" />
+
+                                <ProgressBar Style="{StaticResource YoinksProgressBarStyle}"
+                                             Minimum="0" Maximum="1"
+                                             Value="{x:Bind ViewModel.ToolDownloadProgress, Mode=OneWay}"
+                                             Visibility="{x:Bind ViewModel.IsDownloadingTool, Mode=OneWay, Converter={StaticResource BoolVisibility}}" />
+
+                                <TextBlock Text="{x:Bind ViewModel.ToolDownloadStatus, Mode=OneWay}"
+                                           Style="{StaticResource YoinksMonoTextStyle}" />
+
+                                <Button Content="Скачать yt-dlp"
+                                        Style="{StaticResource YoinksPrimaryButtonStyle}"
+                                        HorizontalAlignment="Stretch"
+                                        Command="{x:Bind ViewModel.DownloadYtDlpCommand}" />
+                            </StackPanel>
+                        </controls:SquircleCard>
+                    </StackPanel>
+
+                    <!-- ===================== Resolving ===================== -->
+                    <StackPanel x:Name="ResolvingState"
+                                Visibility="{x:Bind ViewModel.IsResolving, Mode=OneWay, Converter={StaticResource BoolVisibility}}"
+                                HorizontalAlignment="Center"
+                                MaxWidth="460"
+                                Spacing="12"
+                                Margin="0,24,0,0">
+                        <ProgressRing IsActive="{x:Bind ViewModel.IsResolving, Mode=OneWay}"
+                                      Width="28" Height="28"
+                                      Foreground="{ThemeResource YoinksAccentBrush}"
+                                      HorizontalAlignment="Center" />
+                        <TextBlock controls:EmojiText.Text="{x:Bind ViewModel.StatusTitle, Mode=OneWay}"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   FontFamily="{StaticResource YoinksFontUi}"
+                                   FontSize="{StaticResource YoinksTypeTitle2}"
+                                   FontWeight="{StaticResource YoinksWeightSemibold}"
+                                   Foreground="{ThemeResource YoinksTextPrimaryBrush}" />
+                        <TextBlock Text="Обычно это занимает несколько секунд"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   FontFamily="{StaticResource YoinksFontUi}"
+                                   FontSize="{StaticResource YoinksTypeSubheadline}"
+                                   Foreground="{ThemeResource YoinksOnAuroraSecondaryBrush}" />
+                        <Button Content="Отмена"
+                                Style="{StaticResource YoinksQuietButtonStyle}"
+                                HorizontalAlignment="Center"
+                                Command="{x:Bind ViewModel.CancelCommand}"
+                                Visibility="{x:Bind ViewModel.CanCancel, Mode=OneWay, Converter={StaticResource BoolVisibility}}" />
+                    </StackPanel>
+
+                    <!-- ===================== Formats ===================== -->
+                    <StackPanel x:Name="FormatsState"
+                                Visibility="{x:Bind ViewModel.ShowFormatList, Mode=OneWay, Converter={StaticResource BoolVisibility}}"
+                                Spacing="16">
+
+                        <!-- Media header, subordinate to the page title -->
+                        <StackPanel Spacing="4" Margin="4,0,4,0">
+                            <TextBlock controls:EmojiText.Text="{x:Bind ViewModel.StatusTitle, Mode=OneWay}"
+                                       TextTrimming="CharacterEllipsis"
+                                       MaxLines="3"
+                                       Style="{StaticResource YoinksMediaTitleStyle}" />
+                            <TextBlock controls:EmojiText.Text="{x:Bind ViewModel.StatusDetail, Mode=OneWay}"
+                                       TextTrimming="CharacterEllipsis"
+                                       FontFamily="{StaticResource YoinksFontUi}"
+                                       FontSize="{StaticResource YoinksTypeSubheadline}"
+                                       Foreground="{ThemeResource YoinksOnAuroraSecondaryBrush}" />
+                        </StackPanel>
+
+                        <!-- Inset-grouped format list -->
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Формат" Style="{StaticResource YoinksSectionLabelStyle}" />
+
+                            <controls:SquircleCard CornerRadius="{StaticResource YoinksCornerPanel}"
+                                                   FillBrush="{ThemeResource YoinksSurfaceBrush}"
+                                                   StrokeBrush="{ThemeResource YoinksDividerBrush}">
+                                <ItemsControl x:Name="FormatList" ItemsSource="{x:Bind ViewModel.Formats, Mode=OneWay}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:FormatRowViewModel">
+                                            <StackPanel>
+                                                <Button x:Name="FormatRowButton"
+                                                        Style="{StaticResource YoinksFormatRowStyle}"
+                                                        controls:SelectionState.IsSelected="{x:Bind IsSelected, Mode=OneWay}"
+                                                        Click="OnFormatRowClick"
+                                                        Tag="{x:Bind}"
+                                                        AutomationProperties.Name="{x:Bind AccessibleName}">
+                                                    <Grid ColumnSpacing="12">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+
+                                                        <Border Grid.Column="0"
+                                                                Width="24" Height="24"
+                                                                CornerRadius="{StaticResource YoinksCornerChip}"
+                                                                VerticalAlignment="Center"
+                                                                Background="{ThemeResource YoinksChipBackgroundBrush}"
+                                                                Visibility="{x:Bind NumberVisible}">
+                                                            <TextBlock Text="{x:Bind NumberLabel}"
+                                                                       HorizontalAlignment="Center"
+                                                                       VerticalAlignment="Center"
+                                                                       FontFamily="{StaticResource YoinksFontMono}"
+                                                                       FontSize="{StaticResource YoinksTypeCaption}"
+                                                                       Foreground="{ThemeResource YoinksChipTextBrush}" />
+                                                        </Border>
+
+                                                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                                            <TextBlock Text="{x:Bind PrimaryLine}"
+                                                                       TextTrimming="CharacterEllipsis"
+                                                                       FontFamily="{StaticResource YoinksFontUi}"
+                                                                       FontSize="{StaticResource YoinksTypeHeadline}"
+                                                                       FontWeight="{StaticResource YoinksWeightSemibold}"
+                                                                       Foreground="{ThemeResource YoinksTextPrimaryBrush}" />
+                                                            <TextBlock Text="{x:Bind SecondaryLine}"
+                                                                       TextTrimming="CharacterEllipsis"
+                                                                       FontFamily="{StaticResource YoinksFontUi}"
+                                                                       FontSize="{StaticResource YoinksTypeSubheadline}"
+                                                                       Foreground="{ThemeResource YoinksTextSecondarySolidBrush}"
+                                                                       Visibility="{x:Bind SecondaryVisible}" />
+                                                        </StackPanel>
+
+                                                        <FontIcon Grid.Column="2"
+                                                                  Glyph="&#xE73E;"
+                                                                  FontSize="18"
+                                                                  FontFamily="{StaticResource YoinksFontIcon}"
+                                                                  Foreground="{ThemeResource YoinksAccentBrush}"
+                                                                  VerticalAlignment="Center"
+                                                                  Visibility="{x:Bind IsSelected, Mode=OneWay, Converter={StaticResource BoolVisibility}}" />
+                                                    </Grid>
+                                                </Button>
+
+                                                <Border Style="{StaticResource YoinksHairlineStyle}"
+                                                        Visibility="{x:Bind IsNotLast, Mode=OneWay, Converter={StaticResource BoolVisibility}}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </controls:SquircleCard>
+                        </StackPanel>
+
+                    </StackPanel>
+
+                    <!-- ===================== Progress ===================== -->
+                    <controls:SquircleCard x:Name="ProgressState"
+                                           Visibility="{x:Bind ViewModel.ShowProgressArea, Mode=OneWay, Converter={StaticResource BoolVisibility}}"
+                                           CornerRadius="{StaticResource YoinksCornerPanel}"
+                                           FillBrush="{ThemeResource YoinksSurfaceBrush}"
+                                           StrokeBrush="{ThemeResource YoinksDividerBrush}"
+                                           Margin="0,8,0,0">
+                        <StackPanel Padding="20" Spacing="12">
+                            <TextBlock controls:EmojiText.Text="{x:Bind ViewModel.StatusTitle, Mode=OneWay}"
+                                       TextAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       MaxLines="2"
+                                       TextTrimming="CharacterEllipsis"
+                                       FontFamily="{StaticResource YoinksFontUi}"
+                                       FontSize="{StaticResource YoinksTypeTitle2}"
+                                       FontWeight="{StaticResource YoinksWeightSemibold}"
+                                       Foreground="{ThemeResource YoinksTextPrimaryBrush}" />
+
+                            <TextBlock Text="{x:Bind ViewModel.ProgressPrimary, Mode=OneWay}"
+                                       TextAlignment="Center"
+                                       FontFamily="{StaticResource YoinksFontDisplay}"
+                                       FontSize="{StaticResource YoinksTypeLargeTitle}"
+                                       FontWeight="{StaticResource YoinksWeightSemibold}"
+                                       Foreground="{ThemeResource YoinksTextPrimaryBrush}" />
+
+                            <ProgressBar Style="{StaticResource YoinksProgressBarStyle}"
+                                         Height="6"
+                                         IsIndeterminate="{x:Bind ViewModel.IsProgressIndeterminate, Mode=OneWay}"
+                                         Value="{x:Bind ViewModel.ProgressValue, Mode=OneWay}" />
+
+                            <TextBlock Text="{x:Bind ViewModel.ProgressSecondary, Mode=OneWay}"
+                                       TextAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"
+                                       FontFamily="{StaticResource YoinksFontMono}"
+                                       FontSize="{StaticResource YoinksTypeMono}"
+                                       Foreground="{ThemeResource YoinksTextSecondarySolidBrush}" />
+
+                            <TextBlock Text="{x:Bind ViewModel.PhaseLabel, Mode=OneWay}"
+                                       TextAlignment="Center"
+                                       FontFamily="{StaticResource YoinksFontUi}"
+                                       FontSize="{StaticResource YoinksTypeSubheadline}"
+                                       Foreground="{ThemeResource YoinksOnAuroraSecondaryBrush}"
+                                       Visibility="{x:Bind ViewModel.HasPhaseLabel, Mode=OneWay, Converter={StaticResource BoolVisibility}}" />
+
+                            <Button Content="Отмена"
+                                    Style="{StaticResource YoinksSecondaryButtonStyle}"
+                                    HorizontalAlignment="Center"
+                                    MinWidth="120"
+                                    Command="{x:Bind ViewModel.CancelCommand}" />
+                        </StackPanel>
+                    </controls:SquircleCard>
+
+                    <!-- ===================== Completed ===================== -->
+                    <!-- Uses the full content column so the result actions line up with the form
+                         above rather than sitting in a narrower inset box. -->
+                    <StackPanel x:Name="CompletedState"
+                                Visibility="{x:Bind ViewModel.IsCompleted, Mode=OneWay, Converter={StaticResource BoolVisibility}}"
+                                MaxWidth="{StaticResource YoinksContentMaxWidth}"
+                                Spacing="12"
+                                Margin="16,16,16,0">
+                        <FontIcon Glyph="&#xE930;" FontSize="36"
+                                  FontFamily="{StaticResource YoinksFontIcon}"
+                                  Foreground="{ThemeResource YoinksStatusOkBrush}"
+                                  HorizontalAlignment="Center" />
+                        <TextBlock Text="Файл сохранён"
+                                   TextAlignment="Center"
+                                   Style="{StaticResource YoinksMediaTitleStyle}" />
+                        <TextBlock controls:EmojiText.Text="{x:Bind ViewModel.ResultPathDisplay, Mode=OneWay}"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   IsTextSelectionEnabled="True"
+                                   FontFamily="{StaticResource YoinksFontMono}"
+                                   FontSize="{StaticResource YoinksTypeMono}"
+                                   Foreground="{ThemeResource YoinksOnAuroraSecondaryBrush}" />
+
+                        <StackPanel Spacing="8" Margin="0,8,0,0">
+                            <Button Content="Открыть папку"
+                                    Style="{StaticResource YoinksPrimaryButtonStyle}"
+                                    HorizontalAlignment="Stretch"
+                                    Click="OnOpenFolderClick" />
+                            <Button Content="Скопировать путь"
+                                    Style="{StaticResource YoinksSecondaryButtonStyle}"
+                                    HorizontalAlignment="Stretch"
+                                    Click="OnCopyPathClick" />
+                            <Button Content="Новая ссылка"
+                                    Style="{StaticResource YoinksQuietButtonStyle}"
+                                    HorizontalAlignment="Center"
+                                    Command="{x:Bind ViewModel.StartOverCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- ===================== Cancelled ===================== -->
+                    <StackPanel x:Name="CancelledState"
+                                Visibility="{x:Bind ViewModel.IsCancelled, Mode=OneWay, Converter={StaticResource BoolVisibility}}"
+                                HorizontalAlignment="Center"
+                                MaxWidth="460"
+                                Spacing="12"
+                                Margin="0,24,0,0">
+                        <FontIcon Glyph="&#xE711;" FontSize="32"
+                                  FontFamily="{StaticResource YoinksFontIcon}"
+                                  Foreground="{ThemeResource YoinksOnAuroraSecondaryBrush}"
+                                  HorizontalAlignment="Center" />
+                        <TextBlock Text="Отменено"
+                                   TextAlignment="Center"
+                                   FontFamily="{StaticResource YoinksFontDisplay}"
+                                   FontSize="{StaticResource YoinksTypeTitle2}"
+                                   FontWeight="{StaticResource YoinksWeightSemibold}"
+                                   Foreground="{ThemeResource YoinksTextPrimaryBrush}" />
+                        <TextBlock Text="Временные файлы удалены"
+                                   TextAlignment="Center"
+                                   FontFamily="{StaticResource YoinksFontUi}"
+                                   FontSize="{StaticResource YoinksTypeCallout}"
+                                   Foreground="{ThemeResource YoinksOnAuroraSecondaryBrush}" />
+                        <Button Content="Новая ссылка"
+                                Style="{StaticResource YoinksPrimaryButtonStyle}"
+                                HorizontalAlignment="Stretch"
+                                Margin="0,8,0,0"
+                                Command="{x:Bind ViewModel.StartOverCommand}" />
+                    </StackPanel>
+
+                    <!-- ===================== Failed ===================== -->
+                    <StackPanel x:Name="FailedState"
+                                Visibility="{x:Bind ViewModel.ShowErrorArea, Mode=OneWay, Converter={StaticResource BoolVisibility}}"
+                                HorizontalAlignment="Center"
+                                MaxWidth="460"
+                                Spacing="12"
+                                Margin="0,24,0,0">
+                        <FontIcon Glyph="&#xEA39;" FontSize="32"
+                                  FontFamily="{StaticResource YoinksFontIcon}"
+                                  Foreground="{ThemeResource YoinksStatusErrorBrush}"
+                                  HorizontalAlignment="Center" />
+                        <TextBlock controls:EmojiText.Text="{x:Bind ViewModel.StatusTitle, Mode=OneWay}"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   FontFamily="{StaticResource YoinksFontDisplay}"
+                                   FontSize="{StaticResource YoinksTypeTitle2}"
+                                   FontWeight="{StaticResource YoinksWeightSemibold}"
+                                   Foreground="{ThemeResource YoinksTextPrimaryBrush}" />
+                        <TextBlock controls:EmojiText.Text="{x:Bind ViewModel.ErrorText, Mode=OneWay}"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   FontFamily="{StaticResource YoinksFontUi}"
+                                   FontSize="{StaticResource YoinksTypeCallout}"
+                                   Foreground="{ThemeResource YoinksOnAuroraSecondaryBrush}" />
+
+                        <StackPanel Spacing="8" Margin="0,8,0,0">
+                            <Button Content="Попробовать снова"
+                                    Style="{StaticResource YoinksPrimaryButtonStyle}"
+                                    HorizontalAlignment="Stretch"
+                                    Click="OnRetryClick"
+                                    Visibility="{x:Bind ViewModel.CanRetry, Mode=OneWay, Converter={StaticResource BoolVisibility}}" />
+                            <Button Content="Настройки"
+                                    Style="{StaticResource YoinksSecondaryButtonStyle}"
+                                    HorizontalAlignment="Stretch"
+                                    Click="OnSettingsClick"
+                                    Visibility="{x:Bind ViewModel.ShowSettingsOnError, Mode=OneWay, Converter={StaticResource BoolVisibility}}" />
+                            <Button Content="Новая ссылка"
+                                    Style="{StaticResource YoinksQuietButtonStyle}"
+                                    HorizontalAlignment="Center"
+                                    Command="{x:Bind ViewModel.StartOverCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                </StackPanel>
+            </Grid>
+            </ScrollViewer>
+
+            <!-- Sticky download action for the formats state. Fixed above the footer so the
+                 primary action never scrolls out of view. -->
+            <Grid x:Name="DownloadBar" Grid.Row="1"
+                  Visibility="{x:Bind ViewModel.ShowFormatList, Mode=OneWay, Converter={StaticResource BoolVisibility}}"
+                  Background="{ThemeResource AuroraBarBrush}">
+                <Border Height="1" VerticalAlignment="Top"
+                        Background="{ThemeResource YoinksDividerBrush}" />
+                <Grid Padding="16,12,16,12" Margin="0,1,0,0">
+                    <Grid MaxWidth="{StaticResource YoinksContentMaxWidth}" HorizontalAlignment="Stretch">
+                        <StackPanel Spacing="8" Margin="16,0,16,0">
+                            <TextBlock Text="Для этого варианта нужен FFmpeg"
+                                       Style="{StaticResource YoinksFootnoteStyle}"
+                                       Foreground="{ThemeResource YoinksStatusWarnBrush}"
+                                       Visibility="{x:Bind ViewModel.SelectedNeedsFfmpegButMissing, Mode=OneWay, Converter={StaticResource BoolVisibility}}" />
+
+                            <Button x:Name="DownloadButton"
+                                    Style="{StaticResource YoinksPrimaryButtonStyle}"
+                                    HorizontalAlignment="Stretch"
+                                    Command="{x:Bind ViewModel.DownloadCommand}"
+                                    AutomationProperties.Name="Скачать">
+                                <TextBlock Text="Скачать" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!-- ===================== Footer ===================== -->
+        <!-- Keyboard reminder on the left, current destination folder on the right. -->        <Grid Grid.Row="2" Background="Transparent">
+            <Border Height="1" VerticalAlignment="Top"
+                    Background="{ThemeResource YoinksDividerBrush}" />
+            <Grid Padding="16,10,16,10" Margin="0,1,0,0" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0"
+                           Text="{x:Bind ViewModel.FooterHint, Mode=OneWay}"
+                           TextTrimming="CharacterEllipsis"
+                           VerticalAlignment="Center"
+                           FontFamily="{StaticResource YoinksFontUi}"
+                           FontSize="{StaticResource YoinksTypeFootnote}"
+                           Foreground="{ThemeResource YoinksOnAuroraSecondaryBrush}" />
+
+                <!-- Clickable folder: opens the folder picker and updates the download folder.
+                     The path is also visible as a tooltip; the whole capsule is a 36px target. -->
+                <Button Grid.Column="1"
+                        x:Name="FolderButton"
+                        Style="{StaticResource YoinksFooterLinkButtonStyle}"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Click="OnChangeDownloadFolderClick"
+                        ToolTipService.ToolTip="{x:Bind ViewModel.DownloadDirectory, Mode=OneWay}"
+                        AutomationProperties.Name="{x:Bind ViewModel.FolderButtonName, Mode=OneWay}">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <FontIcon Glyph="&#xE8B7;" FontSize="12"
+                                  FontFamily="{StaticResource YoinksFontIcon}"
+                                  Foreground="{ThemeResource YoinksOnAuroraSecondaryBrush}"
+                                  VerticalAlignment="Center" />
+                        <TextBlock Text="{x:Bind ViewModel.DownloadDirectoryDisplay, Mode=OneWay}"
+                                   TextTrimming="CharacterEllipsis"
+                                   MaxWidth="320"
+                                   FontFamily="{StaticResource YoinksFontMono}"
+                                   FontSize="{StaticResource YoinksTypeCaption}"
+                                   Foreground="{ThemeResource YoinksOnAuroraSecondaryBrush}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Grid>
+
+    </Grid>
+</Page>

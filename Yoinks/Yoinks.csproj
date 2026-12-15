@@ -1,0 +1,79 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>Yoinks</RootNamespace>
+    <AssemblyName>Yoinks</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\Logo\yoinks.ico</ApplicationIcon>
+    <Platforms>x64</Platforms>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <UseWinUI>true</UseWinUI>
+    <EnableMsixTooling>false</EnableMsixTooling>
+    <WindowsPackageType>None</WindowsPackageType>
+    <EnableDefaultApplicationDefinition>true</EnableDefaultApplicationDefinition>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <PublishSingleFile>false</PublishSingleFile>
+    <IsPackable>false</IsPackable>
+    <!-- We provide our own Main in Program.cs so single-instance redirection can happen
+         before any XAML/window is created. -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+    <StartupObject>Yoinks.Program</StartupObject>
+    <!-- LibraryImport source generators emit unsafe code; the interop layer needs it. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <!-- Self-contained properties only matter for publish, but keeping them here means
+       `dotnet publish` needs no extra flags. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SelfContained>true</SelfContained>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SelfContained>true</SelfContained>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.6" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.6" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Yoinks.Core\Yoinks.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Assets\**\*.*" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Native Rust backdrop renderer (see native/yoinks-backdrop). Built separately with cargo;
+         tools/build-native.ps1 rebuilds and copies the DLL next to the exe. If the DLL has not
+         been built yet the item is simply skipped and the app shows its static XAML fallback. -->
+    <Content Include="..\native\yoinks-backdrop\target\release\yoinks_backdrop.dll"
+             Link="yoinks_backdrop.dll"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest"
+             Condition="Exists('..\native\yoinks-backdrop\target\release\yoinks_backdrop.dll')" />
+  </ItemGroup>
+
+  <!--
+    WinUI compiles XAML into .xbf files plus a resource index (Yoinks.pri). `dotnet build`
+    places both next to the exe, but `dotnet publish` does not copy them by default, and the
+    published app then fails at startup with a XamlParseException. Copy them explicitly.
+  -->
+  <Target Name="YoinksCopyXamlResourcesOnPublish" AfterTargets="Publish">
+    <ItemGroup>
+      <_YoinksXamlResource Include="$(OutDir)*.xbf;$(OutDir)$(AssemblyName).pri;$(OutDir)*.xbf" />
+      <_YoinksXbfSub Include="$(OutDir)**\*.xbf" />
+    </ItemGroup>
+
+    <Copy SourceFiles="@(_YoinksXamlResource)" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="true" Condition="'@(_YoinksXamlResource)' != ''" />
+
+    <Copy SourceFiles="@(_YoinksXbfSub)" DestinationFiles="@(_YoinksXbfSub->'$(PublishDir)%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" Condition="'@(_YoinksXbfSub)' != ''" />
+  </Target>
+
+</Project>
