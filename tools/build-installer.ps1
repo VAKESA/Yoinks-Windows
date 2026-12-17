@@ -8,7 +8,7 @@
 # Requires: .NET 10 SDK and Inno Setup 6 (ISCC.exe). Pass -InnoSetup <dir or ISCC.exe> if it is
 # not installed in one of the default locations. ASCII only (PowerShell 5.1 compatible).
 param(
-    [string]$Version = '1.0.1',
+    [string]$Version = '1.0.2',
     [string]$InnoSetup = '',
     [switch]$SkipPublish
 )
@@ -69,4 +69,5 @@ $setup = Join-Path $out ("Yoinks-Setup-{0}-x64.exe" -f $Version)
 if (-not (Test-Path $setup)) { throw ("installer not found: " + $setup) }
 $item = Get-Item $setup
 Write-Output ("INSTALLER: {0} ({1:N1} MB)" -f $item.FullName, ($item.Length / 1MB))
+
 

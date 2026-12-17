@@ -1,9 +1,9 @@
 ﻿; Inno Setup script for Yoinks for Windows.
 ; Builds Yoinks-Setup-<version>-x64.exe: per-user install, no admin rights required.
-; Build with: tools\build-installer.ps1  (or: ISCC.exe installer\Yoinks.iss /DAppVersion=1.0.1)
+; Build with: tools\build-installer.ps1  (or: ISCC.exe installer\Yoinks.iss /DAppVersion=1.0.2)
 
 #ifndef AppVersion
-#define AppVersion "1.0.1"
+#define AppVersion "1.0.2"
 #endif
 #define AppName "Yoinks for Windows"
 #define AppShortName "Yoinks"
@@ -70,3 +70,4 @@ Name: "{autoprograms}\Удалить {#AppShortName}"; Filename: "{uninstallexe}
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "Запустить {#AppName}"; Flags: nowait postinstall skipifsilent
+

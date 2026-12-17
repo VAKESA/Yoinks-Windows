@@ -23,7 +23,7 @@ Paste → Pick → Yoink → Done
 ## Download
 
 Take the installer from the **[Releases](../../releases)** page:
-`Yoinks-Setup-1.0.1-x64.exe` — a per-user install (no administrator rights required; installs
+`Yoinks-Setup-1.0.2-x64.exe` — a per-user install (no administrator rights required; installs
 to `%LOCALAPPDATA%\Programs\Yoinks`, with Start-menu shortcut and uninstaller).
 
 See [Install](#install) below for details. Builds are available as the GitHub release artifact
@@ -48,7 +48,7 @@ which items are verified and which are not.
 
 ## Install
 
-Run `Yoinks-Setup-1.0.1-x64.exe` from the release page. The installer:
+Run `Yoinks-Setup-1.0.2-x64.exe` from the release page. The installer:
 
 - installs **per user** to `%LOCALAPPDATA%\Programs\Yoinks` (no admin needed),
 - creates a Start-menu shortcut (`Yoinks`) and, optionally, a desktop shortcut,
@@ -133,7 +133,7 @@ Compress-Archive -Path dist\Yoinks-win-x64\* -DestinationPath dist\Yoinks-win-x6
 ```powershell
 # requires Inno Setup 6 (ISCC.exe); pass its path if it is not on PATH
 .\\tools\\build-installer.ps1 -InnoSetup 'C:\\Program Files (x86)\\Inno Setup 6'
-# -> dist\\Yoinks-Setup-1.0.1-x64.exe
+# -> dist\\Yoinks-Setup-1.0.2-x64.exe
 ```
 
 The source lives in `installer/Yoinks.iss` (per-user install to `%LOCALAPPDATA%\\Programs\\Yoinks`,
@@ -337,6 +337,7 @@ to Pablo Stanley, mihailkotovski, Apple Inc., or any service the app can downloa
 Downloading content may violate a platform's terms of service — save only what you have the
 right to keep. The app itself only hosts a UI and drives yt-dlp; it does not host, provide or
 endorse content and does not bypass paywalls or DRM.
+
 
 
 
