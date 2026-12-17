@@ -121,7 +121,7 @@
                                 Visibility="{x:Bind ViewModel.ShowIntroHeading, Mode=OneWay, Converter={StaticResource BoolVisibility}}">
                         <TextBlock Text="Скачать видео или mp3"
                                    Style="{StaticResource YoinksScreenTitleStyle}" />
-                        <TextBlock Text="YouTube, X, Instagram, Threads и TikTok"
+                        <TextBlock Text="YouTube, X, Instagram, TikTok и ещё 1700+ сайтов через yt-dlp"
                                    TextWrapping="Wrap"
                                    FontFamily="{StaticResource YoinksFontUi}"
                                    FontSize="{StaticResource YoinksTypeSubheadline}"

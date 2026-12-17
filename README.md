@@ -23,7 +23,7 @@ Paste → Pick → Yoink → Done
 ## Download
 
 Take the installer from the **[Releases](../../releases)** page:
-`Yoinks-Setup-1.0.0-x64.exe` — a per-user install (no administrator rights required; installs
+`Yoinks-Setup-1.0.1-x64.exe` — a per-user install (no administrator rights required; installs
 to `%LOCALAPPDATA%\Programs\Yoinks`, with Start-menu shortcut and uninstaller).
 
 See [Install](#install) below for details. Builds are available as the GitHub release artifact
@@ -39,7 +39,7 @@ only; this repository contains the full source.
 | Unit tests | 386 passing |
 | Integration tests (real yt-dlp + network) | 7 passing (opt-in) |
 | Published self-contained app | Verified from `dist/` **and** from the extracted ZIP |
-| End-to-end download | Verified on X/Twitter: real MP4 (h264+aac) and real MP3 (`format_name=mp3`) |
+| End-to-end download | Verified live through the UI: YouTube MP4 (84.4 MB) + MP3 (7.0 MB), X/Twitter MP4 (21.2 MB) — `tools/drive-complete-flow.ps1` |
 
 See [ACCEPTANCE.md](ACCEPTANCE.md) for the full acceptance matrix (passes 1–8), including
 which items are verified and which are not.
@@ -48,7 +48,7 @@ which items are verified and which are not.
 
 ## Install
 
-Run `Yoinks-Setup-1.0.0-x64.exe` from the release page. The installer:
+Run `Yoinks-Setup-1.0.1-x64.exe` from the release page. The installer:
 
 - installs **per user** to `%LOCALAPPDATA%\Programs\Yoinks` (no admin needed),
 - creates a Start-menu shortcut (`Yoinks`) and, optionally, a desktop shortcut,
@@ -85,8 +85,15 @@ picker in Settings. It never silently fails.
 
 ## Supported platforms
 
-YouTube, X/Twitter, Instagram, Threads, TikTok, and anything else the bundled yt-dlp
-supports. Only public material you have the right to save.
+YouTube, X/Twitter, Instagram, TikTok, and anything else the bundled yt-dlp supports (1754
+extractors in the bundled yt-dlp 2026.12.06). Only public material you have the right to save.
+
+**Not every site works without a login.** The app passes links straight to yt-dlp and does not
+use cookies or accounts, so sites that now demand authentication (Vimeo, Reddit, Instagram's
+web client in some regions, age-restricted or private posts) will report an error instead of
+downloading. **Threads is not supported at all**: the bundled yt-dlp has no Threads extractor, so
+such links fail with `Unsupported URL` (the UI no longer advertises Threads). TikTok and Instagram
+reachability also depends on your network/ISP.
 
 Playlist links are reduced to their **first available item** (playlists as a feature are
 out of scope for this version).
@@ -126,7 +133,7 @@ Compress-Archive -Path dist\Yoinks-win-x64\* -DestinationPath dist\Yoinks-win-x6
 ```powershell
 # requires Inno Setup 6 (ISCC.exe); pass its path if it is not on PATH
 .\\tools\\build-installer.ps1 -InnoSetup 'C:\\Program Files (x86)\\Inno Setup 6'
-# -> dist\\Yoinks-Setup-1.0.0-x64.exe
+# -> dist\\Yoinks-Setup-1.0.1-x64.exe
 ```
 
 The source lives in `installer/Yoinks.iss` (per-user install to `%LOCALAPPDATA%\\Programs\\Yoinks`,
@@ -330,5 +337,6 @@ to Pablo Stanley, mihailkotovski, Apple Inc., or any service the app can downloa
 Downloading content may violate a platform's terms of service — save only what you have the
 right to keep. The app itself only hosts a UI and drives yt-dlp; it does not host, provide or
 endorse content and does not bypass paywalls or DRM.
+
 
 

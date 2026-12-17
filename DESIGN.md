@@ -495,7 +495,7 @@ circles and not a WebView/WebGL layer.
 | Footer folder | same hover-fill capsule as quiet actions, 44px | 160 ms |
 | Focus outline on the link field | fades in on focus, out on blur (closed 4-sided ring, §8) | 140 ms in / 170 ms out |
 | Theme switch (toggle or Settings Save) | old appearance frozen as a `RenderTargetBitmap` veil over the page → theme flips once underneath → veil fades out. No glyph is transformed. Fallback: instant switch when «Плавность смены темы» is off / capture fails; a second click during a fade applies instantly. | snapshot 14–28 ms, fade 280 ms (measured 328–350 ms total), cubic ease-in-out |
-| **Completion pill** (Dynamic Island, separate topmost window) | droplet slides down from the edge → compact capsule (icon + «Файл сохранён» + format · size) → auto-expands / expands on hover or click into a detail card (title, meta, file name, 3 buttons) → auto-collapses → slides up and hides. Width, height, corner radius, scale, opacity and slide offset are under-damped springs (ported `Spring`, 240 Hz sub-steps); the window is clipped with `SetWindowRgn` to the current rounded rect every frame. | enter ≈0.5 s; hold compact 3.2 s; expanded 6.5 s (hover keeps it open, leaving gives 1.4 s); collapse then slide-out 0.5 s; buttons: instantly slide out |
+| **Completion pill** (Dynamic Island, separate topmost window) | droplet slides down from the edge → compact capsule (icon + «Файл сохранён» + format · size) → auto-expands / expands on hover or click into a detail card (title, meta, file name, 3 buttons) → auto-collapses → slides up and hides. Width, height, corner radius, opacity and slide offset are under-damped springs (closed-form `Spring`); the window is clipped with `SetWindowRgn` to the current rounded rect every frame. The content itself is **never scaled or transformed** — text stays 1:1 crisp; the window is borderless (`WS_POPUP`, no caption/thick frame) and the mask is computed from the client-area origin so it matches the pill exactly. | enter ≈0.5 s; hold compact 3.2 s; expanded 6.5 s (hover keeps it open, leaving gives 1.4 s); collapse then slide-out 0.5 s; buttons: instantly slide out |
 | Settings dialog | platform ContentDialog open; tool rows fill in after opening | app log: Opened ≤50 ms; save handler 7 ms |
 | Opened | system metric; constant 48px caption height | — |
 
@@ -566,4 +566,5 @@ ZIP self-contained launch ................ PASS  (final archive re-checked after
 **Network note:** YouTube answers this network with a bot-check ("Sign in to confirm you're not a
 bot") during this session. The UI flow was therefore verified end-to-end on X/Twitter; the
 bot-check is a network/cookie condition, not a UI regression.
+
 

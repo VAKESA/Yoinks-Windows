@@ -1,4 +1,4 @@
-﻿namespace Yoinks.Views;
+namespace Yoinks.Views;
 
 using System.Diagnostics;
 using Microsoft.UI;
@@ -41,7 +41,6 @@ public sealed partial class DownloadIsland : Window
     private readonly Spring _width = new(120, 320, 26, 0.05, 0.5);
     private readonly Spring _height = new(54, 320, 26, 0.05, 0.5);
     private readonly Spring _radius = new(27, 320, 26, 0.02, 0.2);
-    private readonly Spring _scale = new(0.86, 340, 22, 0.002, 0.02);
     private readonly Spring _opacity = new(0, 380, 30, 0.004, 0.02);
     private readonly Spring _slide = new(-70, 300, 24, 0.05, 0.5);
 
@@ -80,6 +79,7 @@ public sealed partial class DownloadIsland : Window
         }
 
         ConfigurePresenter();
+        ApplyChrome();
         Pill.PointerEntered += OnPillPointerEntered;
         Pill.PointerExited += OnPillPointerExited;
         Pill.Tapped += OnPillTapped;
@@ -107,15 +107,61 @@ public sealed partial class DownloadIsland : Window
                 presenter.IsMinimizable = false;
                 presenter.IsAlwaysOnTop = true;
             }
-
-            // Non-activating + tool window: the pill never steals focus from what the user is doing.
-            var ex = GetWindowLongPtr(_hwnd, -20);
-            var updated = new IntPtr(ex.ToInt64() | 0x08000000L | 0x00000080L); // WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW
-            SetWindowLongPtr(_hwnd, -20, updated);
         }
         catch
         {
             // Presentation is best effort; the pill still works as a normal window.
+        }
+    }
+
+    // Window style bits used to make the pill a borderless, non-activating tool window.
+    private const long WS_POPUP = 0x80000000L;
+    private const long WS_CAPTION = 0x00C00000L;
+    private const long WS_THICKFRAME = 0x00040000L;
+    private const long WS_BORDER = 0x00800000L;
+    private const long WS_DLGFRAME = 0x00400000L;
+    private const long WS_EX_NOACTIVATE = 0x08000000L;
+    private const long WS_EX_TOOLWINDOW = 0x00000080L;
+    private const uint SWP_FRAMECHANGED = 0x0020;
+    private const uint SWP_NOZORDER = 0x0004;
+    private const uint SWP_NOACTIVATE = 0x0010;
+    private const uint SWP_NOMOVE = 0x0002;
+    private const uint SWP_NOSIZE = 0x0001;
+
+    /// <summary>
+    /// Strips the standard frame from the island's HWND. WinUI re-applies its own overlapped
+    /// style when the window is shown, so this is called again after Show(); without it the
+    /// client area is 3 px smaller than the window on each side, the SetWindowRgn pill mask is
+    /// offset from the content and a dark rim/border appears around the pill.
+    /// </summary>
+    private void ApplyChrome()
+    {
+        try
+        {
+            if (_hwnd == IntPtr.Zero)
+            {
+                return;
+            }
+
+            var style = GetWindowLongPtr(_hwnd, -16).ToInt64();
+            var wanted = (style | WS_POPUP) & ~(WS_CAPTION | WS_THICKFRAME | WS_BORDER | WS_DLGFRAME);
+            if (wanted != style)
+            {
+                SetWindowLongPtr(_hwnd, -16, new IntPtr(wanted));
+            }
+
+            var ex = GetWindowLongPtr(_hwnd, -20).ToInt64();
+            var exWanted = ex | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW;
+            if (exWanted != ex)
+            {
+                SetWindowLongPtr(_hwnd, -20, new IntPtr(exWanted));
+            }
+
+            SetWindowPos(_hwnd, IntPtr.Zero, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE);
+        }
+        catch
+        {
+            // Best effort.
         }
     }
 
@@ -176,14 +222,12 @@ public sealed partial class DownloadIsland : Window
             _width.Snap(64);
             _height.Snap(36);
             _radius.Snap(18);
-            _scale.Snap(0.86);
             _slide.Snap(-70);
             _opacity.Snap(0);
 
             _width.Target = _compactW;
             _height.Target = _compactH;
             _radius.Target = _compactH / 2;
-            _scale.Target = 1.0;
             _slide.Target = 0;
             _opacity.Target = 1.0;
 
@@ -207,6 +251,9 @@ public sealed partial class DownloadIsland : Window
         {
             AppWindow.Show(false);
             NativeMethods.ShowWindow(_hwnd, 4); // SW_SHOWNOACTIVATE
+            // WinUI restores its overlapped frame style when the window is shown: strip it again
+            // and resize the window to the client area so the region mask aligns with content.
+            ApplyChrome();
         }
         catch
         {
@@ -463,7 +510,6 @@ public sealed partial class DownloadIsland : Window
 
         _slide.Target = -(_height.Value + TopGap + 40);
         _opacity.Target = 0;
-        _scale.Target = 0.94;
         StartLoop();
 
         // After the spring has had time to move the pill out, hide the window. We don't rely on
@@ -603,7 +649,6 @@ public sealed partial class DownloadIsland : Window
         moving |= _width.Advance(dt);
         moving |= _height.Advance(dt);
         moving |= _radius.Advance(dt);
-        moving |= _scale.Advance(dt);
         moving |= _opacity.Advance(dt);
         moving |= _slide.Advance(dt);
 
@@ -623,7 +668,6 @@ public sealed partial class DownloadIsland : Window
         Pill.Height = h;
         Pill.CornerRadius = new CornerRadius(Math.Min(_radius.Value, h / 2));
         Pill.Opacity = Math.Clamp(_opacity.Value, 0, 1);
-        PillScale.ScaleX = PillScale.ScaleY = _scale.Value;
 
         // Slide the pill vertically inside the stage? The stage is clipped per-frame to the pill
         // rect, so the slide is applied through the window position instead (moves the whole
@@ -636,12 +680,34 @@ public sealed partial class DownloadIsland : Window
     {
         try
         {
+            // SetWindowRgn takes coordinates relative to the WINDOW origin, while the XAML content
+            // lives in the CLIENT area. If the HWND still has a frame (even a 1–3 px invisible
+            // one), the client origin is offset — measure it so the mask always matches the pill.
+            var originX = 0;
+            var originY = 0;
+            var clientW = (int)Math.Round(StageWidth * _scaleFactor);
+            if (NativeMethods.GetWindowRect(_hwnd, out var wr) && NativeMethods.GetClientRect(_hwnd, out var cr))
+            {
+                clientW = Math.Max(1, cr.Right - cr.Left);
+                var pt = new NativeMethods.POINT { X = 0, Y = 0 };
+                if (NativeMethods.ClientToScreen(_hwnd, ref pt))
+                {
+                    originX = pt.X - wr.Left;
+                    originY = pt.Y - wr.Top;
+                }
+            }
+
             var scale = _scaleFactor;
-            var stageW = StageWidth * scale;
             var pillPxW = (int)Math.Round(pillW * scale);
             var pillPxH = (int)Math.Round(pillH * scale);
-            var x = (int)Math.Round((stageW - pillPxW) / 2.0);
-            var y = (int)Math.Round(TopGap * scale);
+            // The pill is centred in the actual client area (not in the nominal stage): with a
+            // DPI scale the AppWindow size can round by a pixel or two.
+            var x = originX + (clientW - pillPxW) / 2;
+            // The pill is laid out at the top of the stage (y = 0 in client coordinates); the
+            // gap from the screen top is applied by moving the whole window. The mask must use
+            // the same origin as the content, otherwise the top of the pill is cut and a dark
+            // strip of stage background shows below it.
+            var y = originY;
             var radius = (int)Math.Round(Math.Min(_radius.Value, pillH / 2) * scale);
             NativeMethods.ApplyRoundedRegion(_hwnd, x, y, pillPxW, pillPxH, radius);
         }
@@ -764,5 +830,7 @@ public sealed partial class DownloadIsland : Window
 
     [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
     private static extern IntPtr SetWindowLongPtr(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
-}
 
+    [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true)]
+    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint flags);
+}

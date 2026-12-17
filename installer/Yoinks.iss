@@ -1,9 +1,9 @@
 ﻿; Inno Setup script for Yoinks for Windows.
 ; Builds Yoinks-Setup-<version>-x64.exe: per-user install, no admin rights required.
-; Build with: tools\build-installer.ps1  (or: ISCC.exe installer\Yoinks.iss /DAppVersion=1.0.0)
+; Build with: tools\build-installer.ps1  (or: ISCC.exe installer\Yoinks.iss /DAppVersion=1.0.1)
 
 #ifndef AppVersion
-#define AppVersion "1.0.0"
+#define AppVersion "1.0.1"
 #endif
 #define AppName "Yoinks for Windows"
 #define AppShortName "Yoinks"
